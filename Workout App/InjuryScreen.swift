@@ -36,6 +36,7 @@ struct InjuryScreen: View {
                             case "Arms": return ["Triceps", "Front Delt", "Side Delt", "Rear Delt", "Bicep", "Forearm"]
                             case "Pull": return ["Lat", "Traps", "Rhomboid", "Rear Dealts", "Forearm", "Lower Back", "Biceps", "Hamstring", "Quads"]
                             case "Push": return ["Upper Chest", "Lower Chest", "Tricep", "Core", "Triceps", "Rear Delt", "Side Delt"]
+                            case "Legs": return ["Quads", "Hamstrings", "Calves", "Glutes", "Core"]
                             default: return []
                             }
                         }()
@@ -80,6 +81,7 @@ struct InjuryScreen: View {
                             case "Arms": return ["Rear Delt", "Side Delt", "Front Delt", "Wrist", "Elbow"]
                             case "Pull": return ["Knee", "Wrist"]
                             case "Push": return ["Elbow", "Wrist", "Front Delt", "Side Delt"]
+                            case "Legs": return ["Knee", "Ankle", "Hip"]
                             default: return []
                             }
                         }()

@@ -19,6 +19,7 @@
 		D81868B32C67B7DA007C7A87 /* GenerateWorkout.swift in Sources */ = {isa = PBXBuildFile; fileRef = D81868B22C67B7DA007C7A87 /* GenerateWorkout.swift */; };
 		D842487E2D1250A100B3882A /* InjuryScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = D842487D2D12508A00B3882A /* InjuryScreen.swift */; };
 		D88AA9122C8F3399001454FD /* GenerateWorkout2.swift in Sources */ = {isa = PBXBuildFile; fileRef = D88AA9112C8F3399001454FD /* GenerateWorkout2.swift */; };
+		D8A86D952D299D7200867987 /* CreateWorkout.swift in Sources */ = {isa = PBXBuildFile; fileRef = D8A86D942D299D6D00867987 /* CreateWorkout.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -55,6 +56,7 @@
 		D81868B22C67B7DA007C7A87 /* GenerateWorkout.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GenerateWorkout.swift; sourceTree = "<group>"; };
 		D842487D2D12508A00B3882A /* InjuryScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InjuryScreen.swift; sourceTree = "<group>"; };
 		D88AA9112C8F3399001454FD /* GenerateWorkout2.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GenerateWorkout2.swift; sourceTree = "<group>"; };
+		D8A86D942D299D6D00867987 /* CreateWorkout.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CreateWorkout.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -109,6 +111,7 @@
 				D81868832C46D6FE007C7A87 /* ContentView.swift */,
 				D81868AC2C46E6CB007C7A87 /* WorkoutSpecifications.swift */,
 				D88AA9112C8F3399001454FD /* GenerateWorkout2.swift */,
+				D8A86D942D299D6D00867987 /* CreateWorkout.swift */,
 				D842487D2D12508A00B3882A /* InjuryScreen.swift */,
 				D81868B22C67B7DA007C7A87 /* GenerateWorkout.swift */,
 				D81868B02C4C38BB007C7A87 /* WorkoutExerciseClass.swift */,
@@ -279,6 +282,7 @@
 				D81868AD2C46E6CB007C7A87 /* WorkoutSpecifications.swift in Sources */,
 				D81868B12C4C38BB007C7A87 /* WorkoutExerciseClass.swift in Sources */,
 				D842487E2D1250A100B3882A /* InjuryScreen.swift in Sources */,
+				D8A86D952D299D7200867987 /* CreateWorkout.swift in Sources */,
 				D81868822C46D6FE007C7A87 /* Workout_AppApp.swift in Sources */,
 				D88AA9122C8F3399001454FD /* GenerateWorkout2.swift in Sources */,
 			);

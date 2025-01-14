@@ -14,16 +14,16 @@ struct WorkoutSpecifications: View {
     var durations = ["30min", "45min", "1h", "1h30", "2h", "2h30"]
     var intensities = ["Low", "Medium", "High", "Kill me"]
     
-    func translate_duration(time: String) -> String {
-            switch time {
-            case "30min": return "30"
-            case "45min": return "45"
-            case "1h": return "60"
-            case "1h30": return "90"
-            case "2h": return "120"
-            default: return "150"
-            }
+    func translate_duration(time: String) -> Int {
+        switch time {
+        case "30min": return 1800
+        case "45min": return 2700
+        case "1h": return 3600
+        case "1h30": return 5400
+        case "2h": return 7200
+        default: return 9000
         }
+    }
     
     var body: some View {
         NavigationStack {
@@ -39,7 +39,7 @@ struct WorkoutSpecifications: View {
                 VStack(spacing: 30) {
                     // Title
                     Text("Customize Your \(workout) Workout")
-                        .font(.largeTitle)
+                        .font(.headline)
                         .fontWeight(.bold)
                         .foregroundColor(.white)
                         .padding(.top, 30)
@@ -51,7 +51,7 @@ struct WorkoutSpecifications: View {
                             .foregroundColor(.white)
                         
                         Picker("Select Duration", selection: $selectedDuration) {
-                            ForEach(durations, id: \.self) { duration in
+                            ForEach(durations, id: \ .self) { duration in
                                 Text(duration)
                             }
                         }
@@ -70,7 +70,7 @@ struct WorkoutSpecifications: View {
                             .foregroundColor(.white)
                         
                         Picker("Select Intensity", selection: $selectedIntensity) {
-                            ForEach(intensities, id: \.self) { intensity in
+                            ForEach(intensities, id: \ .self) { intensity in
                                 Text(intensity)
                             }
                         }
@@ -80,23 +80,6 @@ struct WorkoutSpecifications: View {
                     .padding()
                     .background(Color.white.opacity(0.15))
                     .cornerRadius(15)
-                    .padding(.horizontal)
-                    
-                    // Injury Button
-                    NavigationLink(destination: InjuryScreen(
-                                            workout: workout,
-                                            jointInjuries: $jointInjuries,
-                                            muscleInjuries: $muscleInjuries
-                                        )){
-                        Text("I've got an injury")
-                            .fontWeight(.bold)
-                            .foregroundColor(.white)
-                            .padding()
-                            .frame(maxWidth: .infinity)
-                            .background(Color.gray.opacity(0.8))
-                            .cornerRadius(15)
-                            .shadow(color: .black.opacity(0.3), radius: 5, x: 0, y: 3)
-                    }
                     .padding(.horizontal)
                     
                     // Selected Options Section
@@ -132,6 +115,8 @@ struct WorkoutSpecifications: View {
                             .background(Color(red: 0, green: 0.5, blue: 0))
                             .cornerRadius(15)
                             .shadow(color: .black.opacity(0.3), radius: 5, x: 0, y: 3)
+                            .padding(.leading)
+                            .padding(.trailing)
                     }
                     .alert(isPresented: $showAlert) {
                         Alert(
@@ -141,23 +126,44 @@ struct WorkoutSpecifications: View {
                         )
                     }
                     .navigationDestination(isPresented: $shouldNavigate) {
-                                           GenerateWorkout2(
-                                               workout: workout,
-                                               intensity: selectedIntensity,
-                                               duration: selectedDuration,
-                                               translatedDuration: translate_duration(time: selectedDuration),
-                                               muscleinjuries: muscleInjuries,
-                                               jointinjuries: jointInjuries
-                                           )
-                                       }
+                        GenerateWorkout2(
+                            workout: workout,
+                            intensity: selectedIntensity,
+                            duration: selectedDuration,
+                            translatedDuration: translate_duration(time: selectedDuration),
+                            muscleinjuries: muscleInjuries,
+                            jointinjuries: jointInjuries
+                        )
+                    }
                 }
                 .padding(.bottom, 30)
+                
+                // Injury Button at Top-Right Corner
+                VStack {
+                    HStack {
+                        Spacer()
+                        NavigationLink(destination: InjuryScreen(
+                            workout: workout,
+                            jointInjuries: $jointInjuries,
+                            muscleInjuries: $muscleInjuries
+                        )) {
+                            Text("Injury?")
+                                .font(.headline)
+                                .foregroundColor(.white)
+                                .padding(10)
+                                .background(Color.gray.opacity(0.8))
+                                .cornerRadius(10)
+                                .shadow(color: .black.opacity(0.3), radius: 5, x: 0, y: 3)
+                                .padding(.trailing, 20)
+                        }
+                    }
+                    .padding(.top, 20)
+                    Spacer()
+                }
             }
         }
     }
 }
-
-
 
 #Preview {
     WorkoutSpecifications(workout: "Arms")
