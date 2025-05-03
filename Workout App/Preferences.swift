@@ -1,0 +1,379 @@
+import SwiftUI
+
+struct Preferences: View {
+    @State private var dislikedExercises: [Exercise] = []
+    @State private var excludedMuscles: [Muscles] = []
+    @State private var prefersMoreRest: Bool = false
+    @State private var extraRestTime: String = ""
+
+    var body: some View {
+        NavigationView {
+            VStack(spacing: 0) {
+                Text("Preferences")
+                    .font(.largeTitle)
+                    .bold()
+                    .padding(.bottom)
+
+                // Disliked Exercises Section
+                Section {
+                    ScrollView {
+                        LazyVGrid(columns: [GridItem(.adaptive(minimum: 120), spacing: 10)], spacing: 8) {
+                            ForEach(allExercises, id: \.id) { exercise in
+                                exerciseRow(for: exercise)
+                            }
+                        }
+                    }
+                    .padding(.horizontal, 10)
+                    .frame(height: 250)
+                } header: {
+                    headerView(title: "Disliked Exercises", clearAction: clearDislikedExercises)
+                }
+                .padding(.bottom)
+
+                 //Excluded Muscles Section
+                Section {
+                    ScrollView {
+                        LazyVGrid(columns: [GridItem(.adaptive(minimum: 120), spacing: 10)], spacing: 8) {
+                            ForEach(allMuscles, id: \.id) { muscle in
+                                muscleRow(for: muscle)
+                            }
+                        }
+                    }
+                    .padding(.horizontal, 10)
+                    .frame(height: 150)
+                } header: {
+                    headerView(title: "Excluded Muscles", clearAction: clearExcludedMuscles)
+                }
+                .padding(.bottom, 10)
+
+                // Rest Time Preference Section
+                Section {
+                    Toggle("Prefer More Rest Time", isOn: $prefersMoreRest)
+                        .padding(.horizontal)
+                        .onChange(of: prefersMoreRest) { newValue in
+                            savePreferences() // Save the toggle state when it changes
+                        }
+
+                    if prefersMoreRest {
+                        HStack {
+                            Text("Extra Rest Time (s):")
+                            Spacer()
+                            TextField("Seconds", text: $extraRestTime)
+                                .keyboardType(.numberPad)
+                                .textFieldStyle(RoundedBorderTextFieldStyle())
+                                .frame(width: 81, height: 40)
+                                .onChange(of: extraRestTime) {
+                                    extraRestTime = extraRestTime.filter { $0.isNumber }
+                                    savePreferences() // Save the extra rest time whenever it changes
+                                }
+                        }
+                        .padding(.horizontal)
+                    }
+                } header: {
+                    headerView(title: "Rest Time")
+                        .padding(.top, 10)
+                }
+
+
+                Spacer()
+
+                // Save Button
+                Button(action: {
+                    savePreferences()
+                    printSavedPreferences()
+                }) {
+                    Text("Save Preferences")
+                        .font(.headline)
+                        .foregroundColor(.white)
+                        .padding()
+                        .frame(maxWidth: .infinity)
+                        .background(Color.blue)
+                        .cornerRadius(10)
+                        .padding(.horizontal)
+                }
+                
+            }
+            .padding()
+            .onAppear {
+                loadPreferences()
+            }
+        }
+    }
+
+    private func headerView(title: String, clearAction: (() -> Void)? = nil) -> some View {
+        HStack {
+            Text(title).font(.headline).padding(.leading)
+            Spacer()
+            if let action = clearAction {
+                Button(action: action) {
+                    Text("Clear")
+                        .foregroundColor(.red)
+                        .padding(.trailing)
+                }
+            }
+        }
+    }
+
+    private func exerciseRow(for exercise: Exercise) -> some View {
+        HStack {
+            Text(exercise.name)
+                .font(.caption)
+                .lineLimit(1)
+                .truncationMode(.tail)
+            Spacer()
+            CheckboxView(
+                isChecked: Binding(
+                    get: {
+                        dislikedExercises.contains { $0.id == exercise.id }
+                    },
+                    set: { isChecked in
+                        if isChecked {
+                            if !dislikedExercises.contains(where: { $0.id == exercise.id }) {
+                                dislikedExercises.append(exercise)
+                            }
+                        } else {
+                            dislikedExercises.removeAll { $0.id == exercise.id }
+                        }
+                    }
+                )
+            )
+        }
+        .padding(4)
+        .background(Color(UIColor.systemGray6))
+        .cornerRadius(6)
+    }
+
+
+    private func muscleRow(for muscle: Muscles) -> some View {
+        HStack {
+            Text(muscle.name)
+                .font(.caption)
+                .lineLimit(1)
+                .truncationMode(.tail)
+            Spacer()
+            CheckboxView(
+                isChecked: Binding(
+                    get: {
+                        excludedMuscles.contains { $0.name == muscle.name }
+                    },
+                    set: { isChecked in
+                        if isChecked {
+                            if !excludedMuscles.contains(where: { $0.name == muscle.name }) {
+                                excludedMuscles.append(muscle)
+                            }
+                        } else {
+                            excludedMuscles.removeAll { $0.name == muscle.name }
+                        }
+                    }
+                )
+            )
+        }
+        .padding(4)
+        .background(Color(UIColor.systemGray6))
+        .cornerRadius(6)
+
+    }
+
+    func clearDislikedExercises() {
+        dislikedExercises.removeAll()
+        savePreferences()
+    }
+    
+    func clearExcludedMuscles() {
+        excludedMuscles.removeAll()
+        savePreferences()
+    }
+
+    func savePreferences() {
+        // Remove duplicates based on the `id` or `name`
+        dislikedExercises = Array(Set(dislikedExercises))
+        excludedMuscles = Array(Set(excludedMuscles))
+
+        let defaults = UserDefaults.standard
+        let encoder = JSONEncoder()
+
+        do {
+            // Save disliked exercises
+            let dislikedExercisesData = try encoder.encode(dislikedExercises)
+            defaults.set(dislikedExercisesData, forKey: "DislikedExercises")
+
+            // Save excluded muscles
+            let excludedMusclesData = try encoder.encode(excludedMuscles)
+            defaults.set(excludedMusclesData, forKey: "ExcludedMuscles")
+
+            // Save rest preferences
+            defaults.set(prefersMoreRest, forKey: "PrefersMoreRest")
+            
+            if !prefersMoreRest {
+                extraRestTime = "0"
+            }
+
+            if let extraRestTimeValue = Int(extraRestTime) {
+                defaults.set(extraRestTimeValue, forKey: "ExtraRestTime")
+            }
+
+            print("Preferences saved successfully!")
+        } catch {
+            print("Failed to save preferences: \(error)")
+        }
+    }
+
+    func clearSavedPreferences() {
+        let defaults = UserDefaults.standard
+        
+        // Remove keys associated with preferences
+        defaults.removeObject(forKey: "DislikedExercises")
+        defaults.removeObject(forKey: "ExcludedMuscles")
+        defaults.removeObject(forKey: "PrefersMoreRest")
+        defaults.removeObject(forKey: "ExtraRestTime")
+        
+        print("All saved preferences have been cleared.")
+    }
+
+    func loadPreferences() {
+        let defaults = UserDefaults.standard
+        let decoder = JSONDecoder()
+
+        // Load disliked exercises
+        if let exerciseData = defaults.data(forKey: "DislikedExercises") {
+            do {
+                dislikedExercises = try decoder.decode([Exercise].self, from: exerciseData)
+            } catch {
+                print("Failed to load disliked exercises: \(error)")
+            }
+        }
+
+        // Load excluded muscles
+        if let muscleData = defaults.data(forKey: "ExcludedMuscles") {
+            do {
+                excludedMuscles = try decoder.decode([Muscles].self, from: muscleData)
+            } catch {
+                print("Failed to load excluded muscles: \(error)")
+            }
+        }
+
+        // Load rest preferences
+        prefersMoreRest = defaults.bool(forKey: "PrefersMoreRest")
+        if let savedRestTime = defaults.object(forKey: "ExtraRestTime") as? Int {
+            extraRestTime = String(savedRestTime)
+        }
+
+        print("Preferences loaded successfully!")
+        
+        printSavedPreferences()
+    }
+}
+
+struct CheckboxView: View {
+    @Binding var isChecked: Bool
+
+    var body: some View {
+        Button(action: {
+            isChecked.toggle()
+        }) {
+            Image(systemName: isChecked ? "checkmark.square" : "square")
+                .foregroundColor(.blue)
+                .font(.system(size: 24))
+        }
+        .buttonStyle(BorderlessButtonStyle())
+    }
+}
+
+func loadDislikedExercises() -> [Exercise] {
+    print("Starting load disliked exercises")
+    let defaults = UserDefaults.standard
+    let decoder = JSONDecoder()
+
+    if let exerciseData = defaults.data(forKey: "DislikedExercises") {
+        do {
+            let exercises = try decoder.decode([Exercise].self, from: exerciseData)
+            let uniqueExercises = Array(Set(exercises)) // Remove duplicates based on `Hashable`
+            print("Loaded unique disliked exercises: \(uniqueExercises.map(\.name))")
+            return uniqueExercises
+        } catch {
+            print("Failed to load disliked exercises: \(error)")
+        }
+    }
+    return [] // Return an empty array if no data is found
+}
+
+func printSavedPreferences() {
+    let defaults = UserDefaults.standard
+    let decoder = JSONDecoder()
+
+    // Disliked Exercises
+    if let dislikedExercisesData = defaults.data(forKey: "DislikedExercises") {
+        do {
+            let dislikedExercises = try decoder.decode([Exercise].self, from: dislikedExercisesData)
+            print("Disliked Exercises:")
+            for exercise in dislikedExercises {
+                print("- \(exercise.name) : \(exercise.id)")
+            }
+        } catch {
+            print("Failed to decode disliked exercises: \(error)")
+        }
+    } else {
+        print("No disliked exercises saved.")
+    }
+
+    // Excluded Muscles
+    if let excludedMusclesData = defaults.data(forKey: "ExcludedMuscles") {
+        do {
+            let excludedMuscles = try decoder.decode([Muscles].self, from: excludedMusclesData)
+            print("Excluded Muscles:")
+            for muscle in excludedMuscles {
+                print("- \(muscle.name) : \(muscle.id)")
+            }
+        } catch {
+            print("Failed to decode excluded muscles: \(error)")
+        }
+    } else {
+        print("No excluded muscles saved.")
+    }
+
+    // Rest Preferences
+    let prefersMoreRest = defaults.bool(forKey: "PrefersMoreRest")
+    print("Prefers More Rest: \(prefersMoreRest)")
+
+    if let extraRestTime = defaults.object(forKey: "ExtraRestTime") as? Int {
+        print("Extra Rest Time: \(extraRestTime) seconds")
+    } else {
+        print("No extra rest time saved.")
+    }
+}
+
+func loadExtraRestTime() -> Int {
+    let defaults = UserDefaults.standard
+    
+    // Fetch the saved extra rest time (default to 0 if not present)
+    if let savedRestTime = defaults.object(forKey: "ExtraRestTime") as? Int {
+        print("Loaded extra time: \(savedRestTime)")
+        return savedRestTime
+    }
+    
+    return 0 // Return an empty string if no value is saved
+}
+
+func loadExcludedMuscles() -> [Muscles] {
+    print("Starting load excluded muscles")
+    let defaults = UserDefaults.standard
+    let decoder = JSONDecoder()
+
+    if let muscleData = defaults.data(forKey: "ExcludedMuscles") {
+        do {
+            let muscles = try decoder.decode([Muscles].self, from: muscleData)
+            let uniqueMuscles = Array(Set(muscles)) // Remove duplicates
+            print("Loaded excluded muscles: \(uniqueMuscles.map(\.name))")
+            return uniqueMuscles
+        } catch {
+            print("Failed to load excluded muscles: \(error)")
+        }
+    }
+    return [] // Return an empty array if no data is found
+}
+
+
+
+#Preview {
+    Preferences()
+}
