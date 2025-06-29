@@ -8,6 +8,8 @@ struct GenerateWorkoutWithAI: View {
     var muscleinjuries: [String]
     var jointinjuries: [String]
     var res_duration: Int
+    @Binding var path: NavigationPath
+
     
     @State private var dislikedExercises: [Exercise] = [] // Use @State for dynamic updates
     @State private var excludedMuscles: [Muscles] = []    // Use @State for dynamic updates
@@ -25,17 +27,35 @@ struct GenerateWorkoutWithAI: View {
     }
     
     
-    init(workout: String, intensity: String, duration: String, translatedDuration: Int, muscleinjuries: [String], jointinjuries: [String]) {
-        self.workout = workout
-        self.intensity = intensity
-        self.duration = duration
+    init(
+        workout: String,
+        intensity: String,
+        duration: String,
+        translatedDuration: Int,
+        muscleinjuries: [String],
+        jointinjuries: [String],
+        path: Binding<NavigationPath> = .constant(NavigationPath())
+    ) {
+        self.workout            = workout
+        self.intensity          = intensity
+        self.duration           = duration
         self.translatedDuration = translatedDuration
-        self.muscleinjuries = muscleinjuries
-        self.jointinjuries = jointinjuries
-        self.res_duration = translatedDuration
-        
-        _final_workout = StateObject(wrappedValue: Workout(type: workout, duration: duration, intensity: intensity, res_duration: translatedDuration))
+        self.muscleinjuries     = muscleinjuries
+        self.jointinjuries      = jointinjuries
+        self.res_duration       = translatedDuration          // keep yours
+
+        // bind it
+        self._path = path                                      // ← note underscore!
+
+        // create the StateObject
+        _final_workout = StateObject(
+            wrappedValue: Workout(type: workout,
+                                  duration: duration,
+                                  intensity: intensity,
+                                  res_duration: translatedDuration)
+        )
     }
+
     
     var body: some View {
         NavigationStack {
@@ -133,48 +153,67 @@ struct GenerateWorkoutWithAI: View {
                         .foregroundColor(.white)
                         .padding(.top, -20)
                     
-                    HStack(spacing: 10) {
-                        
-                        //New Workout button
-                        Button(action: {
-                            dismiss()
-                        }) {
-                            Text("New Workout")
-                                .font(.subheadline)
-                                .fontWeight(.bold)
-                                .foregroundColor(.white)
-                                .frame(maxWidth: .infinity, minHeight: 50)
-                                .padding()
-                                .background(LinearGradient(
-                                    gradient: Gradient(colors: [Color(red: 0.9, green: 0, blue: 0), Color(red: 0.7, green: 0, blue: 0)]),
-                                    startPoint: .leading,
-                                    endPoint: .trailing
-                                ))
-                                .cornerRadius(15)
-                                .shadow(color: Color.black.opacity(0.3), radius: 5, x: 0, y: 3)
+                    VStack {
+                        HStack(spacing: 10) {
+                            
+                            //New Workout button
+                            Button(action: {
+                                dismiss()
+                            }) {
+                                Text("New Workout")
+                                    .font(.subheadline)
+                                    .fontWeight(.bold)
+                                    .foregroundColor(.white)
+                                    .frame(maxWidth: .infinity, minHeight: 50)
+                                    .padding()
+                                    .background(LinearGradient(
+                                        gradient: Gradient(colors: [Color(red: 0.9, green: 0, blue: 0), Color(red: 0.7, green: 0, blue: 0)]),
+                                        startPoint: .leading,
+                                        endPoint: .trailing
+                                    ))
+                                    .cornerRadius(15)
+                                    .shadow(color: Color.black.opacity(0.3), radius: 5, x: 0, y: 3)
+                            }
+                            
+                            //Save Workout button
+                            Button(action: {
+                                showPopup = true
+                            }) {
+                                Text("Save Workout")
+                                    .fontWeight(.bold)
+                                    .foregroundColor(.white)
+                                    .frame(maxWidth: .infinity, minHeight: 50)
+                                    .padding()
+                                    .background(LinearGradient(
+                                        gradient: Gradient(colors: [Color(red: 0.9, green: 0, blue: 0), Color(red: 0.7, green: 0, blue: 0)]),
+                                        startPoint: .leading,
+                                        endPoint: .trailing
+                                    ))
+                                    .cornerRadius(15)
+                                    .shadow(color: Color.black.opacity(0.3), radius: 5, x: 0, y: 3)
+                            }
+                            
                         }
+                        .padding(.top)
+                        .padding(.leading)
+                        .padding(.trailing)
                         
-                        //Save Workout button
-                        Button(action: {
-                            showPopup = true
-                        }) {
-                            Text("Save Workout")
-                                .fontWeight(.bold)
-                                .foregroundColor(.white)
-                                .frame(maxWidth: .infinity, minHeight: 50)
-                                .padding()
-                                .background(LinearGradient(
-                                    gradient: Gradient(colors: [Color(red: 0.9, green: 0, blue: 0), Color(red: 0.7, green: 0, blue: 0)]),
-                                    startPoint: .leading,
-                                    endPoint: .trailing
-                                ))
-                                .cornerRadius(15)
-                                .shadow(color: Color.black.opacity(0.3), radius: 5, x: 0, y: 3)
+                        Button {
+                            DispatchQueue.main.async {
+                                path.append(AppRoute.logWorkout(final_workout))
+                            }
+                            print("GenerateWorkoutWithAI")
+                        } label: {
+                            Text("Start Workout")
+                              .fontWeight(.bold)
+                              .foregroundColor(.white)
+                              .frame(maxWidth: .infinity, minHeight: 50)
+                              .background(Color.green)
+                              .cornerRadius(15)
                         }
+                        .padding(.horizontal)
+                        
                     }
-                    .padding(.top)
-                    .padding(.leading)
-                    .padding(.trailing)
                 }
                 .padding(.bottom, 20)
                 

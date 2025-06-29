@@ -5,97 +5,123 @@ struct Preferences: View {
     @State private var excludedMuscles: [Muscles] = []
     @State private var prefersMoreRest: Bool = false
     @State private var extraRestTime: String = ""
+    @Binding var path: NavigationPath
 
     var body: some View {
         NavigationView {
-            VStack(spacing: 0) {
-                Text("Preferences")
-                    .font(.largeTitle)
-                    .bold()
-                    .padding(.bottom)
-
-                // Disliked Exercises Section
-                Section {
-                    ScrollView {
-                        LazyVGrid(columns: [GridItem(.adaptive(minimum: 120), spacing: 10)], spacing: 8) {
-                            ForEach(allExercises, id: \.id) { exercise in
-                                exerciseRow(for: exercise)
-                            }
-                        }
-                    }
-                    .padding(.horizontal, 10)
-                    .frame(height: 250)
-                } header: {
-                    headerView(title: "Disliked Exercises", clearAction: clearDislikedExercises)
-                }
-                .padding(.bottom)
-
-                 //Excluded Muscles Section
-                Section {
-                    ScrollView {
-                        LazyVGrid(columns: [GridItem(.adaptive(minimum: 120), spacing: 10)], spacing: 8) {
-                            ForEach(allMuscles, id: \.id) { muscle in
-                                muscleRow(for: muscle)
-                            }
-                        }
-                    }
-                    .padding(.horizontal, 10)
-                    .frame(height: 150)
-                } header: {
-                    headerView(title: "Excluded Muscles", clearAction: clearExcludedMuscles)
-                }
-                .padding(.bottom, 10)
-
-                // Rest Time Preference Section
-                Section {
-                    Toggle("Prefer More Rest Time", isOn: $prefersMoreRest)
-                        .padding(.horizontal)
-                        .onChange(of: prefersMoreRest) { newValue in
-                            savePreferences() // Save the toggle state when it changes
-                        }
-
-                    if prefersMoreRest {
-                        HStack {
-                            Text("Extra Rest Time (s):")
-                            Spacer()
-                            TextField("Seconds", text: $extraRestTime)
-                                .keyboardType(.numberPad)
-                                .textFieldStyle(RoundedBorderTextFieldStyle())
-                                .frame(width: 81, height: 40)
-                                .onChange(of: extraRestTime) {
-                                    extraRestTime = extraRestTime.filter { $0.isNumber }
-                                    savePreferences() // Save the extra rest time whenever it changes
+            ZStack {
+                    // Background gradient
+                    LinearGradient(
+                        gradient: Gradient(colors: [Color(red: 0.3, green: 0.0, blue: 0.1), Color.black]),
+                        startPoint: .top,
+                        endPoint: .bottom
+                    )
+                    .ignoresSafeArea()
+                ScrollView {
+                    VStack(spacing: 5) {
+                        Text("Preferences")
+                            .font(.largeTitle)
+                            .bold()
+                            .padding(.bottom)
+                            .padding(.top)
+                            .foregroundColor(Color.white)
+                        
+                        // Disliked Exercises Section
+                        Section {
+                            ScrollView {
+                                LazyVGrid(columns: [GridItem(.adaptive(minimum: 120), spacing: 10)], spacing: 8) {
+                                    ForEach(allExercises, id: \.id) { exercise in
+                                        exerciseRow(for: exercise)
+                                    }
                                 }
+                            }
+                            .padding(.horizontal, 10)
+                            .frame(height: 250)
+                        } header: {
+                            headerView(title: "Disliked Exercises", clearAction: clearDislikedExercises)
+                                .foregroundColor(Color.white)
                         }
-                        .padding(.horizontal)
+                        
+                        .padding(.bottom)
+                        
+                        //Excluded Muscles Section
+                        Section {
+                            ScrollView {
+                                LazyVGrid(columns: [GridItem(.adaptive(minimum: 120), spacing: 10)], spacing: 8) {
+                                    ForEach(allMuscles, id: \.id) { muscle in
+                                        muscleRow(for: muscle)
+                                    }
+                                }
+                            }
+                            .padding(.horizontal, 10)
+                            .frame(height: 150)
+                        } header: {
+                            headerView(title: "Excluded Muscles", clearAction: clearExcludedMuscles)
+                                .foregroundColor(Color.white)
+                        }
+                        .padding(.bottom, 10)
+                        
+                        // Rest Time Preference Section
+                        Section {
+                            VStack(alignment: .leading, spacing: 10) {
+                                Toggle("Prefer More Rest Time", isOn: $prefersMoreRest)
+                                    .onChange(of: prefersMoreRest) { _ in savePreferences() }
+                                    .foregroundColor(.white)
+                                
+                                if prefersMoreRest {
+                                    HStack {
+                                        Text("Extra Rest Time (s):")
+                                            .foregroundColor(.white)
+                                        Spacer()
+                                        TextField("Seconds", text: $extraRestTime)
+                                            .keyboardType(.numberPad)
+                                            .padding(8)
+                                            .background(Color.white.opacity(0.2))
+                                            .cornerRadius(8)
+                                            .frame(width: 81)
+                                            .foregroundColor(.white)
+                                            .onChange(of: extraRestTime) {
+                                                extraRestTime = extraRestTime.filter { $0.isNumber }
+                                                savePreferences()
+                                            }
+                                    }
+                                }
+                            }
+                            .padding()
+                            .background(Color.white.opacity(0.08))
+                            .cornerRadius(12)
+                            .shadow(color: .black.opacity(0.3), radius: 5, x: 0, y: 2)
+                            .padding(.horizontal)
+                        } header: {
+                            headerView(title: "Rest Time")
+                                .padding(.top, 10)
+                        }
+                        .foregroundColor(Color.white)
+                        
+                        
+                        Spacer()
+                        
+                        // Save Button
+                        Button(action: {
+                            savePreferences()
+                            printSavedPreferences()
+                        }) {
+                            Text("Save Preferences")
+                                .font(.headline)
+                                .foregroundColor(.white)
+                                .padding()
+                                .frame(maxWidth: .infinity)
+                                .background(Color.blue)
+                                .cornerRadius(10)
+                                .padding(.horizontal)
+                        }
+                        
                     }
-                } header: {
-                    headerView(title: "Rest Time")
-                        .padding(.top, 10)
+                    .padding()
+                    .onAppear {
+                        loadPreferences()
+                    }
                 }
-
-
-                Spacer()
-
-                // Save Button
-                Button(action: {
-                    savePreferences()
-                    printSavedPreferences()
-                }) {
-                    Text("Save Preferences")
-                        .font(.headline)
-                        .foregroundColor(.white)
-                        .padding()
-                        .frame(maxWidth: .infinity)
-                        .background(Color.blue)
-                        .cornerRadius(10)
-                        .padding(.horizontal)
-                }
-                
-            }
-            .padding()
-            .onAppear {
-                loadPreferences()
             }
         }
     }
@@ -375,5 +401,5 @@ func loadExcludedMuscles() -> [Muscles] {
 
 
 #Preview {
-    Preferences()
+    Preferences(path: .constant(NavigationPath()))
 }

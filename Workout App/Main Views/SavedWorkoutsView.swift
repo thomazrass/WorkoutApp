@@ -1,19 +1,13 @@
-//
-//  SavedWorkoutsView.swift
-//  Workout App
-//
-//  Created by Thomaz Rassier on 2025-05-10.
-//
 import SwiftUI
+import FirebaseFirestore
+import FirebaseAuth
 
 struct SavedWorkoutsView: View {
-    @State private var savedWorkouts: [Workout] = Workout.loadSavedWorkouts()
+    @State private var savedWorkouts: [Workout] = []
     @Binding var path: NavigationPath
     @StateObject private var logManager = WorkoutLogManager()
-    
 
     var body: some View {
-        
         ZStack {
             LinearGradient(
                 gradient: Gradient(colors: [Color(red: 0.3, green: 0.0, blue: 0.1), Color.black]),
@@ -35,7 +29,7 @@ struct SavedWorkoutsView: View {
                         .padding()
                 } else {
                     List {
-                        ForEach(savedWorkouts, id: \.name) { workout in
+                        ForEach(savedWorkouts, id: \.id) { workout in
                             NavigationLink(destination: WorkoutDetailView(workout: workout, path: $path)) {
                                 VStack(alignment: .leading) {
                                     Text(workout.name)
@@ -57,6 +51,7 @@ struct SavedWorkoutsView: View {
                                 .cornerRadius(12)
                                 .shadow(color: .black.opacity(0.5), radius: 5, x: 0, y: 3)
                             }
+                            .padding(.vertical, 6)
                             .listRowBackground(Color.clear)
                             .listRowInsets(EdgeInsets())
                         }
@@ -69,16 +64,57 @@ struct SavedWorkoutsView: View {
             .padding()
         }
         .onAppear {
-            savedWorkouts = Workout.loadSavedWorkouts()
+            Task {
+                await fetchWorkoutsFromFirestore()
+            }
         }
         .navigationBarTitleDisplayMode(.inline)
-        
     }
 
+    func fetchWorkoutsFromFirestore() async {
+        guard let uid = Auth.auth().currentUser?.uid else {
+            print("No logged in user.")
+            return
+        }
+
+        do {
+            let snapshot = try await Firestore.firestore()
+                .collection("users")
+                .document(uid)
+                .collection("workouts")
+                .order(by: "date", descending: true)
+                .getDocuments()
+
+            let workouts: [Workout] = snapshot.documents.compactMap { doc in
+                Workout.fromFirestore(doc: doc)
+            }
+
+            savedWorkouts = workouts
+            print("savedWorkouts set")
+        } catch {
+            print("Error fetching workouts: \(error.localizedDescription)")
+        }
+    }
 
     func deleteWorkout(at offsets: IndexSet) {
-        Workout.deleteWorkout(at: offsets)
-        savedWorkouts = Workout.loadSavedWorkouts()
+        print("attempting to delete with firestore")
+        guard let uid = Auth.auth().currentUser?.uid else { return }
+
+        for index in offsets {
+            if let workoutID = savedWorkouts[index].id {
+                Firestore.firestore()
+                    .collection("users")
+                    .document(uid)
+                    .collection("workouts")
+                    .document(workoutID)
+                    .delete { error in
+                        if let error = error {
+                            print("Error deleting workout: \(error)")
+                        }
+                    }
+            }
+        }
+
+        savedWorkouts.remove(atOffsets: offsets)
     }
-    
 }

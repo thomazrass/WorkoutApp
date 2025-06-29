@@ -1,41 +1,84 @@
-//
-//  WorkoutLogManager.swift
-//  Workout App
-//
-//  Created by Thomaz Rassier on 2025-04-01.
-//
-
-import SwiftUI
-
 import Foundation
+import SwiftUI           // only needed if you use @Published in SwiftUI views
 
-struct ExerciseLog: Codable {
-    var weight: Double = 0
-    var reps: Int = 0
+// MARK: – Models
+struct ExerciseLog: Identifiable, Codable {
+    var id = UUID()
+    var name: String
+    var sets: Int
+    var reps: Int
+    var weight: Double
+    var total_weight: Double
 }
 
-class WorkoutLogManager: ObservableObject {
-    @Published var logs: [UUID: ExerciseLog] = [:]
+struct WorkoutSessionLog: Identifiable, Codable {
+    var id = UUID()
+    var date = Date()
+    var start : Date            // NEW
+    var end : Date            // NEW
+    var notes: String?
+    var type: String
+    var exercises: [ExerciseLog]
+    var total_weight: Double?
+}
 
-    init() {
-        loadLogs()
+// MARK: – Manager
+final class WorkoutLogManager: ObservableObject {
+    /// Every completed workout session.
+    @Published private(set) var sessions: [WorkoutSessionLog] = []
+
+    /// Exercises being logged *right now* (cleared when user finishes).
+    private var currentExercises: [Int: ExerciseLog] = [:]
+
+    private let storageKey = "workoutSessions"
+
+    // Load past sessions as soon as the manager is created.
+    init() { loadSessions() }
+
+    // ---------- Public API ----------
+
+    /// Call each time the user goes to **Next** exercise.
+    func setExerciseLog(for index: Int, log: ExerciseLog) {
+        currentExercises[index] = log
     }
 
-    func saveLog(for exercise: Exercise, weight: Double, reps: Int) {
-        logs[exercise.id] = ExerciseLog(weight: weight, reps: reps)
-        saveLogs()
+    /// Call once when the user taps **FINISH**.
+    func finishSession(notes: String? = nil, type: String? = nil, sessionStart: Date) {
+        guard !currentExercises.isEmpty else { return }
+
+        let exercises = currentExercises
+            .sorted { $0.key < $1.key }
+            .map { $0.value }
+
+        let total = exercises.reduce(0.0) { $0 + $1.total_weight }
+
+        let session = WorkoutSessionLog(
+            start: sessionStart,
+            end: Date(),
+            notes: notes,
+            type: type ?? "Full Body",
+            exercises: exercises,
+            total_weight: total
+        )
+
+        sessions.append(session)
+        currentExercises.removeAll()
+        saveSessions()
     }
 
-    func saveLogs() {
-        if let encoded = try? JSONEncoder().encode(logs) {
-            UserDefaults.standard.set(encoded, forKey: "workoutLogs")
+
+    // ---------- Persistence ----------
+
+    private func saveSessions() {
+        if let data = try? JSONEncoder().encode(sessions) {
+            UserDefaults.standard.set(data, forKey: storageKey)
         }
     }
 
-    func loadLogs() {
-        if let data = UserDefaults.standard.data(forKey: "workoutLogs"),
-           let decoded = try? JSONDecoder().decode([UUID: ExerciseLog].self, from: data) {
-            self.logs = decoded
+    private func loadSessions() {
+        if let data = UserDefaults.standard.data(forKey: storageKey),
+           let decoded = try? JSONDecoder().decode([WorkoutSessionLog].self, from: data) {
+            sessions = decoded
         }
     }
 }

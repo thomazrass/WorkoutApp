@@ -58,11 +58,20 @@ struct CreateWorkout: View {
                             .font(.headline)
                             .foregroundColor(.white)
                         
-                        TextField("Enter name", text: $chosenName)
-                            .padding()
-                            .background(Color.white.opacity(0.3))
-                            .cornerRadius(10)
-                            .shadow(color: .black.opacity(0.3), radius: 5, x: 0, y: 3)
+                        ZStack(alignment: .leading) {
+                            if chosenName.isEmpty {
+                                Text("Enter name")
+                                    .foregroundColor(Color.white.opacity(0.7))
+                                    .padding(.leading, 8)
+                            }
+                            TextField("", text: $chosenName)
+                                .foregroundColor(.white)
+                                .padding()
+                        }
+                        .background(Color.white.opacity(0.3))
+                        .cornerRadius(10)
+                        .shadow(color: .black.opacity(0.3), radius: 5, x: 0, y: 3)
+
                     }
                     
                     HStack {
@@ -74,18 +83,20 @@ struct CreateWorkout: View {
                     .padding(.top, 10)
                     
                     // Placeholder for the dropdown trigger
-                    ZStack {
-                        TextField("Search for exercises", text: $searchQuery, onEditingChanged: { isEditing in
+                    ZStack(alignment: .leading) {
+                        if searchQuery.isEmpty {
+                            Text("Search for exercises")
+                                .foregroundColor(Color.white.opacity(0.7))
+                                .padding(.leading, 8)
+                        }
+                        TextField("", text: $searchQuery, onEditingChanged: { isEditing in
                             showDropdown = !searchQuery.isEmpty
                         })
+                        .foregroundColor(.white)
                         .padding()
-                        .background(Color.white.opacity(0.3))
-                        .cornerRadius(10)
-                        
-                        .onChange(of: searchQuery) { newValue in
-                            showDropdown = !newValue.isEmpty
-                        }
                     }
+                    .background(Color.white.opacity(0.3))
+                    .cornerRadius(10)
                     
                     List {
                         ForEach($exercises.indices, id: \.self) { index in

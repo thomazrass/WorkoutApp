@@ -176,6 +176,8 @@ struct MainAppView: View {
                 switch route {
                 case .logWorkout(let workout):
                     LogWorkoutView(workout: workout, path: $path)
+                case .friendsView(let startingTab):
+                        FriendsView(startingTab: startingTab)
                 }
             }
         }

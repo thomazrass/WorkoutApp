@@ -10,5 +10,23 @@
 			<integer>0</integer>
 		</dict>
 	</dict>
+	<key>SuppressBuildableAutocreation</key>
+	<dict>
+		<key>D818687D2C46D6FE007C7A87</key>
+		<dict>
+			<key>primary</key>
+			<true/>
+		</dict>
+		<key>D818688E2C46D6FF007C7A87</key>
+		<dict>
+			<key>primary</key>
+			<true/>
+		</dict>
+		<key>D81868982C46D6FF007C7A87</key>
+		<dict>
+			<key>primary</key>
+			<true/>
+		</dict>
+	</dict>
 </dict>
 </plist>

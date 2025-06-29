@@ -92,7 +92,10 @@ struct WorkoutDetailView: View {
                     .padding(.top, -20)
                 
                 Button {
-                    path.append(AppRoute.logWorkout(workout))
+                    DispatchQueue.main.async {
+                        path.append(AppRoute.logWorkout(workout))
+                    }
+                    print("WorkoutDetailView")
                 } label: {
                     Text("Start Workout")
                       .fontWeight(.bold)

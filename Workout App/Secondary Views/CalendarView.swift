@@ -60,7 +60,7 @@ struct CustomCalendarView: View {
 
             // Days grid
             let days = makeDaysForMonth(selectedDate)
-            LazyVGrid(columns: Array(repeating: GridItem(.flexible()), count: 7), spacing: 10, content: {
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible()), count: 7), spacing: 10) {
                 ForEach(Array(days.enumerated()), id: \.offset) { index, date in
                     if let date = date {
                         ZStack {
@@ -69,41 +69,28 @@ struct CustomCalendarView: View {
                                     .fill(markColours[idx].opacity(0.35))
                                     .frame(width: 32, height: 32)
                             }
-                            if calendar.isDate(date, inSameDayAs: selectedDate) {
-                                Circle().stroke(Color.primary, lineWidth: 2)
-                            }
+
+                            Circle()
+                                .stroke(Color.primary.opacity(calendar.isDate(date, inSameDayAs: selectedDate) ? 1 : 0), lineWidth: 2)
+                                .frame(width: 32, height: 32)
 
                             Text("\(calendar.component(.day, from: date))")
                         }
+                        .frame(width: 36, height: 36) // Ensures uniform cell size
                         .onTapGesture { cycleMark(for: date) }
+                    } else {
+                        Spacer().frame(width: 36, height: 36) // Same size as other cells
                     }
-                    
-                    else {
-                        // Empty cell for alignment
-                        Spacer()
-                        Spacer()
-                    }
-
                 }
-            })
+            }
+            .frame(height: 6 * 40) // Fix height for 6 rows to eliminate layout jumping
+
             .id(selectedDate) // Force refresh when `selectedDate` changes
             .padding()
-            
-        
-
-            // Display selected workout dates
-//            VStack(alignment: .leading) {
-//                Text("Workout Dates:")
-//                    .font(.headline)
-//                    .padding(.top)
-//
-//                ForEach(workoutDates.sorted(), id: \.self) { date in
-//                    Text(DateFormatter.localizedString(from: date, dateStyle: .medium, timeStyle: .none))
-//                        .font(.footnote)
-//                        .foregroundColor(.black)
-//                }
-//            }
-//            .padding()
+        }
+        .onAppear {
+            dateMarks = UserDefaults.loadDateMarks()
+            workoutDates = Set(dateMarks.keys)
         }
         .background(Color.white)
         .cornerRadius(10)
@@ -136,7 +123,8 @@ struct CustomCalendarView: View {
         
         selectedDate = date                 // keep existing behaviour
         
-        workoutDates = Set(dateMarks.keys) 
+        workoutDates = Set(dateMarks.keys)
+        UserDefaults.saveDateMarks(dateMarks)
     }
 
 
@@ -184,6 +172,33 @@ struct CustomCalendarView: View {
         calendar.isDate(date1, inSameDayAs: date2)
     }
     
+}
+
+extension UserDefaults {
+    static let markKey = "dateMarks"
+
+    static func saveDateMarks(_ marks: [Date: Int]) {
+        let isoFormatter = ISO8601DateFormatter()
+        let stringDict = Dictionary(uniqueKeysWithValues:
+            marks.map { (isoFormatter.string(from: $0.key), $0.value) }
+        )
+        UserDefaults.standard.set(stringDict, forKey: markKey)
+    }
+
+    static func loadDateMarks() -> [Date: Int] {
+        let isoFormatter = ISO8601DateFormatter()
+        guard let raw = UserDefaults.standard.dictionary(forKey: markKey) as? [String: Int] else {
+            return [:]
+        }
+        return Dictionary(uniqueKeysWithValues:
+            raw.compactMap { (key, value) in
+                if let date = isoFormatter.date(from: key) {
+                    return (date, value)
+                }
+                return nil
+            }
+        )
+    }
 }
 
 #Preview {

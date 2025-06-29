@@ -1,10 +1,15 @@
 import SwiftUI
+import FirebaseFirestore
 
 struct ProfileView: View {
-    @State private var username = "John Doe"
-    @State private var email = "johndoe@example.com"
-    @State private var followers = 128
-    @State private var following = 97
+    @State private var name = ""
+    @State private var username = ""
+
+    @State private var email = ""
+    @State private var followers = 0
+    @State private var following = 0
+    @Binding var showSignInView: Bool
+    @Binding var path: NavigationPath
 
     var body: some View {
         ZStack {
@@ -17,36 +22,59 @@ struct ProfileView: View {
             .ignoresSafeArea()
 
             VStack(spacing: 20) {
+                
                 // Top "Profile" Title
                 Text("Profile")
                     .font(.largeTitle)
                     .bold()
                     .foregroundColor(.white)
-                    .padding(.top, 40)
+                    .padding(.top, 20)
+                
+                HStack(alignment: .center, spacing: 12) {
+                    // Profile Picture
+                    Image(systemName: "person.circle.fill")
+                        .resizable()
+                        .frame(width: 60, height: 60)
+                        .foregroundColor(.white.opacity(0.85))
 
-                // Profile Picture
-                Image(systemName: "person.circle.fill")
-                    .resizable()
-                    .frame(width: 120, height: 120)
-                    .foregroundColor(.white.opacity(0.85))
-
-                // User Info
-                Text(username)
-                    .font(.title2)
-                    .foregroundColor(.white)
-                    .bold()
+                    VStack{
+                        // Username
+                        Text(username)
+                            .font(.title2)
+                            .bold()
+                            .foregroundColor(.white)
+                        
+                        Text(name)
+                            .font(.subheadline)
+                            .foregroundColor(.white.opacity(0.7))
+                    }
+                    
+                }
+                .frame(maxWidth: .infinity, alignment: .leading) // Push HStack to the left
+                .padding(.horizontal, 40)
 
                 Text(email)
                     .font(.subheadline)
                     .foregroundColor(.white.opacity(0.7))
 
+
                 // Stats + Social
                 HStack(spacing: 30) {
-                    statColumn(title: "Workouts", value: "42")
-                    statColumn(title: "Total Weight", value: "12.3K kg")
-                    statColumn(title: "Followers", value: "\(followers)")
-                    statColumn(title: "Following", value: "\(following)")
+                    statColumn(title: "Workouts", value: "42") { }
+
+                    statColumn(title: "Total Weight", value: "12.3K kg") { }
+
+                    statColumn(title: "Followers", value: "\(followers)") {
+                        path.append(AppRoute.friendsView(startingTab: FriendsView.FollowTab.followers))
+                    }
+
+                    statColumn(title: "Following", value: "\(following)") {
+                        path.append(AppRoute.friendsView(startingTab: FriendsView.FollowTab.following))
+
+                    }
                 }
+
+
                 .padding(.top, 10)
 
                 // Action Buttons
@@ -63,9 +91,7 @@ struct ProfileView: View {
                             .cornerRadius(12)
                     }
 
-                    Button(action: {
-                        // Settings
-                    }) {
+                    NavigationLink(destination: SettingsView(showSignInView: $showSignInView, path: $path)) {
                         Text("Settings")
                             .fontWeight(.bold)
                             .frame(maxWidth: .infinity)
@@ -75,17 +101,9 @@ struct ProfileView: View {
                             .cornerRadius(12)
                     }
 
-                    Button(action: {
-                        // Log out
-                    }) {
-                        Text("Log Out")
-                            .fontWeight(.bold)
-                            .frame(maxWidth: .infinity)
-                            .padding()
-                            .background(Color.red.opacity(0.8))
-                            .foregroundColor(.white)
-                            .cornerRadius(12)
-                    }
+
+                    Spacer()
+                    
                 }
                 .padding(.top, 30)
                 .padding(.horizontal, 40)
@@ -93,21 +111,53 @@ struct ProfileView: View {
                 Spacer()
             }
         }
+        .onAppear {
+            Task {
+                do {
+                    let user = try AuthenticationManager.shared.getAuthenticatedUser()
+                    self.email = user.email ?? "No Email"
+
+                    let doc = try await Firestore.firestore()
+                        .collection("users")
+                        .document(user.uid)
+                        .getDocument()
+
+                    if let data = doc.data() {
+                        self.name = data["name"] as? String ?? "No Name"
+                        self.username = data["username"] as? String ?? "No Username"
+                        
+                        let followersList = data["followers"] as? [String] ?? []
+                        let followingList = data["following"] as? [String] ?? []
+                        self.followers = followersList.count
+                        self.following = followingList.count
+                    }
+
+                } catch {
+                    print("Error loading profile info: \(error)")
+                }
+            }
+        }
+
     }
 
     // Helper for stat blocks
-    func statColumn(title: String, value: String) -> some View {
-        VStack {
-            Text(value)
-                .font(.headline)
-                .foregroundColor(.white)
-            Text(title)
-                .font(.caption)
-                .foregroundColor(.white.opacity(0.7))
+    func statColumn(title: String, value: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            VStack {
+                Text(value)
+                    .font(.headline)
+                    .foregroundColor(.white)
+                Text(title)
+                    .font(.caption)
+                    .foregroundColor(.white.opacity(0.7))
+            }
+            .frame(maxWidth: .infinity)
         }
     }
+
 }
 
 #Preview {
-    ProfileView()
+    ProfileView(showSignInView: .constant(false), path: .constant(NavigationPath()))
+
 }

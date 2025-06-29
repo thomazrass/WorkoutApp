@@ -1,10 +1,33 @@
 import SwiftUI
+import FirebaseAuth
+import FirebaseFirestore
+
+struct AppUser: Identifiable, Hashable {
+    let id: String
+    let name: String
+}
 
 struct FriendsView: View {
     @State private var searchText = ""
-    @State private var followers = ["Alice", "Bob", "Charlie"]
-    @State private var following = ["David", "Ella"]
+    @State private var followers: [AppUser] = []
+    @State private var following: [AppUser] = []
+    @State private var currentUserId: String? = nil
+    @State private var searchResults: [AppUser] = []
+    @State private var selectedTab: FollowTab = .following
+    @State private var followRequests: [AppUser] = []
+    @State private var pendingRequests: [AppUser] = []
+
+
+
+    enum FollowTab: String, CaseIterable {
+        case following = "Following"
+        case followers = "Followers"
+    }
     
+    init(startingTab: FollowTab = .following) {
+        _selectedTab = State(initialValue: startingTab)
+    }
+
     var body: some View {
         ZStack {
             LinearGradient(
@@ -15,73 +38,272 @@ struct FriendsView: View {
             .ignoresSafeArea()
 
             VStack(alignment: .leading, spacing: 20) {
-                Text("Friends")
-                    .font(.largeTitle)
-                    .bold()
-                    .foregroundColor(.white)
-                    .padding(.top, 50)
-                    .padding(.leading)
+                Picker("Follow Tab", selection: $selectedTab) {
+                    ForEach(FollowTab.allCases, id: \.self) { tab in
+                        Text(tab.rawValue)
+                    }
+                }
+                .pickerStyle(SegmentedPickerStyle())
+                .padding(.horizontal)
+                .padding(.top, 50)
 
-                // Search
-                TextField("Search", text: $searchText)
+
+                TextField("", text: $searchText, prompt: Text("Search").foregroundColor(.white.opacity(0.7)))
+
                     .padding(10)
                     .background(Color.white.opacity(0.2))
                     .foregroundColor(.white)
                     .cornerRadius(8)
                     .padding(.horizontal)
+                    .onChange(of: searchText) { _ in
+                        Task { await searchForNewUsers() }
+                    }
 
                 ScrollView {
                     VStack(alignment: .leading, spacing: 15) {
-                        // Following section
-                        if !filtered(following).isEmpty {
-                            SectionHeader(title: "Following")
+                        if selectedTab == .following {
+                            
+                            if !pendingRequests.isEmpty {
+                                SectionHeader(title: "Pending Requests")
+                                ForEach(filtered(pendingRequests), id: \.id) { user in
+                                    FollowRow(
+                                        user: user,
+                                        rowType: .pending,
+                                        onAccept: nil,
+                                        onDeny: {
+                                            Task {
+                                                guard let currentUserId else { return }
+                                                try? await FriendManager.shared.cancelFollowRequest(senderId: currentUserId, receiverId: user.id)
+                                                await fetchFriendData()
+                                            }
+                                        }
+                                    )
+                                }
+                            }
+                            
+                            SectionHeader(title: "Following", count: following.count)
+                            ForEach(filtered(following), id: \.id) { user in
+                                FollowRow(
+                                    user: user,
+                                    rowType: .following,
+                                    onAccept: {
+                                        print("🟩 Accept button tapped for \(user.id)")
+                                        Task {
+                                            guard let currentUserId else { return }
+                                            try? await FriendManager.shared.unfollowUser(currentUserId: currentUserId, targetId: user.id)
+                                            await fetchFriendData()
+                                        }
+                                    }
+                                )
+                            }
+                        } else {
+                            SectionHeader(title: "Followers", count: followers.count)
 
-                            ForEach(filtered(following), id: \.self) { name in
-                                FriendRow(name: name, isFollowing: true)
+                            ForEach(filtered(followers), id: \.id) { user in
+                                FollowRow(
+                                    user: user,
+                                    rowType: .follower,
+                                    onAccept: nil,
+                                    onDeny: {
+                                        Task {
+                                            guard let currentUserId else { return }
+                                            try? await FriendManager.shared.removeFollower(currentUserId: currentUserId, followerId: user.id)
+                                            await fetchFriendData()
+                                        }
+                                    }
+                                )
+
+                            }
+                        }
+                        
+                        if !searchResults.isEmpty && !searchText.isEmpty {
+                            SectionHeader(title: "Users You Can Follow")
+
+                            ForEach(searchResults, id: \.id) { user in
+                                
+                                FollowRow(
+                                    user: user,
+                                    rowType: .searchResult,
+                                    onAccept: {
+                                        Task {
+                                            guard let currentUserId else { return }
+                                            try? await FriendManager.shared.sendFollowRequest(from: currentUserId, to: user.id)
+                                            print("✅ Request sent from \(currentUserId) to \(user.id)")
+                                            await fetchFriendData()
+                                            self.searchText = ""
+                                        }
+                                    }
+
+                                )
+                            }
+
+                        }
+                        
+                        if !followRequests.isEmpty {
+                            SectionHeader(title: "Follow Requests")
+                            ForEach(filtered(followRequests), id: \.id) { user in
+                                FollowRow(
+                                    user: user,
+                                    rowType: .request,
+                                    onAccept: {
+                                        Task {
+                                            guard let currentUserId else { return }
+                                            try? await FriendManager.shared.acceptFollowRequest(currentUserId: currentUserId, senderId: user.id)
+                                            await fetchFriendData()
+                                        }
+                                    },
+                                    onDeny: {
+                                        Task {
+                                            guard let currentUserId else { return }
+                                            try? await FriendManager.shared.denyFollowRequest(currentUserId: currentUserId, senderId: user.id)
+                                            await fetchFriendData()
+                                        }
+                                    }
+                                )
                             }
                         }
 
-                        // Followers section
-                        if !filtered(followers).isEmpty {
-                            SectionHeader(title: "Followers")
 
-                            ForEach(filtered(followers), id: \.self) { name in
-                                FriendRow(name: name, isFollowing: false)
-                            }
-                        }
                     }
                     .padding(.horizontal)
                     .padding(.bottom, 30)
                 }
             }
         }
+
+        .onAppear {
+            Task {
+                do {
+                    let user = try AuthenticationManager.shared.getAuthenticatedUser()
+                    self.currentUserId = user.uid
+                    await fetchFriendData()
+                } catch {
+                    print("Failed to get current user: \(error)")
+                }
+            }
+        }
     }
 
-    // Filter function based on search
-    func filtered(_ list: [String]) -> [String] {
-        if searchText.isEmpty {
-            return list
+    func fetchFriendData() async {
+        guard let currentUserId else { return }
+        let userRef = Firestore.firestore().collection("users").document(currentUserId)
+
+        do {
+            let snapshot = try await userRef.getDocument()
+            guard let data = snapshot.data() else { return }
+
+            let followingIds = data["following"] as? [String] ?? []
+            let followerIds = data["followers"] as? [String] ?? []
+            let requestIds = data["receivedRequests"] as? [String] ?? []
+            let sentIds = data["sentRequests"] as? [String] ?? []
+
+            let usersRef = Firestore.firestore().collection("users")
+
+            async let followingUsers: [AppUser] = fetchUsers(ids: followingIds.filter { !$0.isEmpty }, usersRef: usersRef)
+            async let followerUsers: [AppUser] = fetchUsers(ids: followerIds.filter { !$0.isEmpty }, usersRef: usersRef)
+            async let requestUsers: [AppUser] = fetchUsers(ids: requestIds.filter { !$0.isEmpty }, usersRef: usersRef)
+            async let sentUsers: [AppUser] = fetchUsers(ids: sentIds.filter { !$0.isEmpty }, usersRef: usersRef)
+
+
+            self.following = try await followingUsers
+            self.followers = try await followerUsers
+            self.followRequests = try await requestUsers  // Make sure this @State exists in your View
+            self.pendingRequests = try await sentUsers
+
+
+        } catch {
+            print("Error fetching friend data: \(error)")
         }
-        return list.filter { $0.lowercased().contains(searchText.lowercased()) }
+    }
+
+    
+    func searchForNewUsers() async {
+        guard !searchText.isEmpty, let currentUserId else {
+            searchResults = []
+            return
+        }
+
+        let usersRef = Firestore.firestore().collection("users")
+
+        do {
+            let query = usersRef
+                .whereField("name", isGreaterThanOrEqualTo: searchText)
+                .whereField("name", isLessThanOrEqualTo: searchText + "\u{f8ff}")
+                .limit(to: 10)
+
+            let snapshot = try await query.getDocuments()
+            let all = snapshot.documents.compactMap { doc -> AppUser? in
+                guard let name = doc["name"] as? String else { return nil }
+                return AppUser(id: doc.documentID, name: name)
+            }
+
+            // Remove people you're already connected with
+            let currentDoc = try await usersRef.document(currentUserId).getDocument()
+            let currentData = currentDoc.data() ?? [:]
+
+            let following = currentData["following"] as? [String] ?? []
+            let sent = currentData["sentRequests"] as? [String] ?? []
+            let received = currentData["receivedRequests"] as? [String] ?? []
+
+            let excludeIds = following + sent + received + [currentUserId]
+
+
+            self.searchResults = all.filter { !excludeIds.contains($0.id) }
+
+        } catch {
+            print("Error searching users: \(error)")
+        }
+    }
+
+
+    func fetchUsers(ids: [String], usersRef: CollectionReference) async throws -> [AppUser] {
+        try await withThrowingTaskGroup(of: AppUser?.self) { group in
+            for id in ids {
+                group.addTask {
+                    let doc = try await usersRef.document(id).getDocument()
+                    guard doc.exists,
+                          let userData = doc.data(),
+                          let name = userData["name"] as? String else {
+                        return nil
+                    }
+                    return AppUser(id: id, name: name)
+                }
+            }
+
+            return try await group.reduce(into: [AppUser]()) { result, user in
+                if let user = user {
+                    result.append(user)
+                }
+            }
+        }
+    }
+
+
+    func filtered(_ list: [AppUser]) -> [AppUser] {
+        if searchText.isEmpty { return list }
+        return list.filter { $0.name.lowercased().contains(searchText.lowercased()) }
     }
 }
-
-// MARK: - Components
+    
 
 struct SectionHeader: View {
     let title: String
+    var count: Int? = nil
 
     var body: some View {
-        Text(title)
+        Text(count != nil ? "\(title) (\(count!))" : title)
             .font(.title2.bold())
             .foregroundColor(.white)
             .padding(.top, 10)
     }
 }
 
-struct FriendRow: View {
-    let name: String
-    var isFollowing: Bool
+
+struct FollowRow: View {
+    let user: AppUser
+    let rowType: FollowRowType
+    var onAccept: (() -> Void)?
+    var onDeny: (() -> Void)?
 
     var body: some View {
         HStack {
@@ -90,27 +312,94 @@ struct FriendRow: View {
                 .frame(width: 40, height: 40)
                 .foregroundColor(.white)
 
-            Text(name)
+            Text(user.name)
                 .foregroundColor(.white)
                 .font(.headline)
 
             Spacer()
 
-            Button(action: {
-                // Follow/unfollow action
-            }) {
-                Text(isFollowing ? "Unfollow" : "Follow")
+            switch rowType {
+            case .following:
+                Button("Unfollow", action: { onAccept?() })
+                    .font(.subheadline)
+                    .foregroundColor(.white.opacity(0.8))
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 6)
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 8)
+                            .stroke(Color.white.opacity(0.3), lineWidth: 1)
+                    )
+
+            case .follower:
+                Button("Remove", action: { onDeny?() })
+                    .font(.subheadline)
+                    .foregroundColor(.white.opacity(0.8))
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 6)
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 8)
+                            .stroke(Color.white.opacity(0.2), lineWidth: 1)
+                    )
+
+            case .searchResult:
+                Button("Send Request", action: { onAccept?() })
+                    .font(.subheadline)
+                    .foregroundColor(.white.opacity(0.9))
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 6)
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 8)
+                            .stroke(Color.white.opacity(0.25), lineWidth: 1)
+                    )
+
+                
+            case .request:
+                HStack {
+                    Button("Accept", action: { onAccept?() })
+                                .font(.subheadline)
+                                .foregroundColor(.white)
+                                .padding(.horizontal, 10)
+                                .padding(.vertical, 6)
+                                .background(Color.green.opacity(0.25)) // softer green
+                                .cornerRadius(8)
+
+                    Button("Deny", action: { onDeny?() })
+                        .font(.subheadline)
+                        .foregroundColor(.white)
+                        .padding(.horizontal, 10)
+                        .padding(.vertical, 6)
+                        .background(Color.red.opacity(0.25)) // softer red
+                        .cornerRadius(8)
+                }
+            
+            case .pending:
+                Button("Cancel", action: { onDeny?() })
                     .font(.subheadline)
                     .foregroundColor(.white)
                     .padding(.horizontal, 10)
                     .padding(.vertical, 6)
-                    .background(Color.blue)
+                    .background(Color.white.opacity(0.15))
                     .cornerRadius(8)
+
             }
         }
         .padding(.vertical, 4)
     }
 }
+
+
+enum FollowRowType {
+    case following
+    case follower
+    case searchResult
+    case request
+    case pending
+}
+
+
+
+
+
 
 #Preview {
     FriendsView()

@@ -2,34 +2,39 @@ import SwiftUI
 
 enum AppRoute {
     case logWorkout(Workout)
+    case friendsView(startingTab: FriendsView.FollowTab)
 }
 extension AppRoute: Equatable {
     static func == (lhs: Self, rhs: Self) -> Bool {
         switch (lhs, rhs) {
         case let (.logWorkout(a), .logWorkout(b)):
-            // ――― choose ONE of the two comparisons below ―――
-            // a) same **instance**  (works when `Workout` is a class)
             return a === b
-
-            // b) or same **identifier**   (un-comment if your Workout has an `id`)
-            // return a.id == b.id
+        case let (.friendsView(tab1), .friendsView(tab2)):
+            return tab1 == tab2
+        default:
+            return false
         }
     }
 }
+
 extension AppRoute: Hashable {
     func hash(into hasher: inout Hasher) {
         switch self {
         case .logWorkout(let w):
             hasher.combine(ObjectIdentifier(w))
-
+        case .friendsView(let tab):
+            hasher.combine(tab)
         }
     }
 }
 
+
 struct ContentView: View {
     @State private var showSidePanel = false // State to track if the side panel is visible
     @State private var workoutDates: Set<Date> = UserDefaults.loadWorkoutDates() // Load saved workout dates
-    @State private var selectedDate: Date = UserDefaults.loadSelectedDate()     // Load saved selected date
+    @State private var selectedDate: Date = Calendar.current.startOfDay(for: Date())
+    @State private var showFullHistory = false
+
     
     @Binding var path: NavigationPath
     @ObservedObject var logManager: WorkoutLogManager
@@ -37,7 +42,6 @@ struct ContentView: View {
 
 
     var body: some View {
-        NavigationStack(path: $path) {
             ZStack {
                 // Background gradient (Darker theme)
                 LinearGradient(
@@ -52,19 +56,29 @@ struct ContentView: View {
                     VStack(spacing: 5) {
                         // Barbell Image
                         HStack {
-                            Image("logov1-removebg-preview (1)")
+                            Image("VivoLogo")
                                 .resizable()
                                 .scaledToFit()
-                                .frame(width: 150, height: 100)
+                                .frame(width: 130, height: 130)
                                 .shadow(color: Color.black.opacity(0.8), radius: 10, x: 0, y: 5)
                                 .padding(.top, -40)
                                 .padding(.bottom, -20)
-                            Text("Choose Your Workout")
-                                .font(.largeTitle)
-                                .bold()
-                                .frame(maxWidth: .infinity, alignment: .center)
-                                .foregroundColor(.white)
-                                .padding(.bottom, 20)
+                            VStack{
+                                Text("Choose")
+                                    .font(.largeTitle)
+                                    .bold()
+                                    .frame(maxWidth: .infinity, alignment: .leading)
+                                    .foregroundColor(.white)
+                                    .padding(.leading, -15)
+
+                                Text("Your Workout")
+                                    .font(.largeTitle)
+                                    .bold()
+                                    .frame(maxWidth: .infinity, alignment: .trailing)
+                                    .foregroundColor(.white)
+                                    .padding(.bottom, 20)
+                                    .padding(.trailing, 20)
+                            }
                             //                                .padding(.top, -10)
                         }
                         
@@ -91,6 +105,7 @@ struct ContentView: View {
                             .onChange(of: selectedDate) { newValue in
                                 UserDefaults.saveSelectedDate(newValue) // Save selected date whenever it changes
                             }
+
                         
                         // Display the number of days since the last workout
                         if let daysSinceLastWorkout = daysSinceLastWorkout() {
@@ -117,7 +132,21 @@ struct ContentView: View {
                                     .padding(.leading, 20)
                                 Spacer()
                             }
-                            WeightTrendChart(logManager: logManager)
+                            WeightTrendChart(logManager: logManager, showFullHistory: showFullHistory)
+                            ZStack {
+                                RoundedRectangle(cornerRadius: 8)
+                                    .fill(Color.white.opacity(0.3))
+                                    .frame(height: 35)
+
+                                Picker("History Range", selection: $showFullHistory) {
+                                    Text("30 Days").tag(false)
+                                    Text("Full History").tag(true)
+                                }
+                                .pickerStyle(.segmented)
+                                .padding(.horizontal)
+                            }
+                            .padding(.horizontal)
+
                             
                         }
                         
@@ -141,8 +170,6 @@ struct ContentView: View {
                 
             }
             
-            
-        }
     }
     
     private func daysSinceLastWorkout() -> Int? {
