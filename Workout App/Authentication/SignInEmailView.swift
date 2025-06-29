@@ -29,25 +29,42 @@ final class SignInEmailViewModel: ObservableObject {
             return
         }
 
-        let user = try await AuthenticationManager.shared.createUser(
-            email: email,
-            password: password,
-            fullName: fullName,
-            username: username
-        )
-
         do {
-            // Send verification email
-            try await Auth.auth().currentUser?.reload()
-            try await Auth.auth().currentUser?.sendEmailVerification()
+            let user = try await AuthenticationManager.shared.createUser(
+                email: email,
+                password: password,
+                fullName: fullName,
+                username: username
+            )
+
+            do {
+                try await Auth.auth().currentUser?.reload()
+                try await Auth.auth().currentUser?.sendEmailVerification()
+                errorMessage = "Verification email sent to \(email.lowercased()). Please check your inbox before logging in."
+            } catch {
+                print("Verification error: \(error)")
+                errorMessage = "Failed to send verification email."
+            }
             
-            // Optional: Show a message to the user
-            errorMessage = "Verification email sent to \(email.lowercased()). Please check your inbox before logging in."
         } catch {
-            print("Verification error: \(error)")
-            errorMessage = "Failed to send verification email."
+            if let authError = error as? NSError {
+                if let code = AuthErrorCode(rawValue: authError.code) {
+                    switch code {
+                    case .emailAlreadyInUse:
+                        errorMessage = "This email is already in use."
+                    case .weakPassword:
+                        errorMessage = "Password must be at least 6 characters."
+                    default:
+                        errorMessage = authError.localizedDescription
+                    }
+                } else {
+                    errorMessage = "An unknown error occurred."
+                }
+            }
+
         }
     }
+
 
 
     
@@ -115,105 +132,128 @@ final class SignInEmailViewModel: ObservableObject {
         
 }
     
-
-
 struct SignInEmailView: View {
     
     @StateObject private var viewModel = SignInEmailViewModel()
     @Binding var showSignInView: Bool
     @State private var isSignUpMode = true
 
-
-    
     var body: some View {
-        VStack {
-            // Toggle between Sign In and Sign Up
-            Picker(selection: $isSignUpMode, label: Text("")) {
-                Text("Sign In").tag(false)
-                Text("Sign Up").tag(true)
-            }
-            .pickerStyle(SegmentedPickerStyle())
-            .padding()
+        ZStack {
+            LinearGradient(
+                gradient: Gradient(colors: [Color(red: 0.3, green: 0, blue: 0), .black]),
+                startPoint: .topLeading,
+                endPoint: .bottomTrailing
+            )
+            .ignoresSafeArea()
 
-            if isSignUpMode {
-                TextField("Full Name...", text: $viewModel.fullName)
-                    .padding()
-                    .background(Color.gray.opacity(0.4))
-                    .cornerRadius(10)
-
-                TextField("Username...", text: $viewModel.username)
-                    .padding()
-                    .background(Color.gray.opacity(0.4))
-                    .cornerRadius(10)
-            }
-
-            TextField("Email...", text: $viewModel.email)
-                .padding()
-                .background(Color.gray.opacity(0.4))
-                .cornerRadius(10)
-
-            SecureField("Password...", text: $viewModel.password)
-                .padding()
-                .background(Color.gray.opacity(0.4))
-                .cornerRadius(10)
-
-            if let error = viewModel.errorMessage {
-                Text(error)
-                    .foregroundColor(.red)
-                    .multilineTextAlignment(.center)
-                    .padding(.vertical, 5)
-            }
-
-            
-            Button {
-                Task {
-                    do {
-                        if isSignUpMode {
-                            try await viewModel.signUp()
-                        } else {
-                            try await viewModel.signIn()
-                        }
-
-                        // ✅ Only hide sign-in if there is no error
-                        if viewModel.errorMessage == nil {
-                            showSignInView = false
-                        }
-                    } catch {
-                        print(error)
-                    }
+            VStack(spacing: 20) {
+                // Sign In / Sign Up Toggle
+                Picker(selection: $isSignUpMode, label: Text("")) {
+                    Text("Sign In").tag(false)
+                    Text("Sign Up").tag(true)
                 }
-            } label: {
-                Text(isSignUpMode ? "Sign Up" : "Sign In")
-                    .font(.headline)
-                    .foregroundColor(.white)
-                    .frame(height: 55)
-                    .frame(maxWidth: .infinity)
-                    .background(Color.blue)
-                    .cornerRadius(10)
-            }
-            
-            if !isSignUpMode {
+                .pickerStyle(SegmentedPickerStyle())
+                .padding(.horizontal)
+
+                if isSignUpMode {
+                    styledTextField("Full Name...", text: $viewModel.fullName)
+                    styledTextField("Username...", text: $viewModel.username)
+                }
+
+                styledTextField("Email...", text: $viewModel.email)
+                styledSecureField("Password...", text: $viewModel.password)
+
+                if let error = viewModel.errorMessage {
+                    Text(error)
+                        .foregroundColor(.red)
+                        .multilineTextAlignment(.center)
+                        .padding(.horizontal)
+                }
+
                 Button {
                     Task {
                         do {
-                            try await viewModel.resetPassword()
+                            if isSignUpMode {
+                                try await viewModel.signUp()
+                            } else {
+                                try await viewModel.signIn()
+                            }
+                            if viewModel.errorMessage == nil {
+                                showSignInView = false
+                            }
                         } catch {
                             print(error)
                         }
                     }
                 } label: {
-                    Text("Forgot Password?")
+                    Text(isSignUpMode ? "Sign Up" : "Sign In")
+                        .font(.headline)
+                        .foregroundColor(.white)
+                        .frame(height: 55)
+                        .frame(maxWidth: .infinity)
+                        .background(Color.white.opacity(0.15))
+                        .cornerRadius(12)
+                        .overlay(
+                            RoundedRectangle(cornerRadius: 12)
+                                .stroke(Color.white.opacity(0.25), lineWidth: 1)
+                        )
                 }
-            }
 
-            Spacer()
+                if !isSignUpMode {
+                    Button {
+                        Task {
+                            do {
+                                try await viewModel.resetPassword()
+                            } catch {
+                                print(error)
+                            }
+                        }
+                    } label: {
+                        Text("Forgot Password?")
+                            .font(.footnote)
+                            .foregroundColor(.white.opacity(0.7))
+                            .underline()
+                    }
+                    .padding(.top, -10)
+                }
+
+                Spacer()
+            }
+            .padding()
+            .navigationTitle(isSignUpMode ? "Sign Up" : "Sign In")
+            .navigationBarTitleDisplayMode(.inline)
         }
-        .padding()
-        .navigationTitle(isSignUpMode ? "Sign Up" : "Sign In")
+    }
+
+    private func styledTextField(_ placeholder: String, text: Binding<String>) -> some View {
+        TextField("", text: text, prompt: Text(placeholder).foregroundColor(.white.opacity(0.8)))
+            .padding()
+            .background(Color.white.opacity(0.1))
+            .cornerRadius(10)
+            .foregroundColor(.white)
+            .overlay(
+                RoundedRectangle(cornerRadius: 10)
+                    .stroke(Color.white.opacity(0.2), lineWidth: 1)
+            )
+            .autocapitalization(.none)
 
     }
-    
+
+    private func styledSecureField(_ placeholder: String, text: Binding<String>) -> some View {
+        SecureField("", text: text, prompt: Text(placeholder).foregroundColor(.white.opacity(0.8)))
+            .padding()
+            .background(Color.white.opacity(0.1))
+            .cornerRadius(10)
+            .foregroundColor(.white)
+            .overlay(
+                RoundedRectangle(cornerRadius: 10)
+                    .stroke(Color.white.opacity(0.2), lineWidth: 1)
+            )
+            .autocapitalization(.none)
+    }
 }
+
 
 struct SignInEmailView_Previews: PreviewProvider {
     static var previews: some View {
