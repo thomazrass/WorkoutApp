@@ -1,9 +1,14 @@
 import SwiftUI
+import FirebaseAuth
+import FirebaseFirestore
 
 struct WorkoutSummaryView: View {
     @ObservedObject var logManager: WorkoutLogManager
     @Environment(\.dismiss) private var dismiss
     @Binding var path: NavigationPath
+    @State private var numberOfWorkouts = 0
+    @State private var totalWeightLifted = 0.0
+
 
     private var lastWorkout: WorkoutSessionLog? { logManager.sessions.last }
 
@@ -62,9 +67,39 @@ struct WorkoutSummaryView: View {
                                     .foregroundColor(.green)
                                     .padding(.top, 4)
                             }
+                            
+                            if (numberOfWorkouts == 1) {
+                                Text("You completed your first workout!")
+                                    .font(.headline)
+                                    .foregroundColor(.white.opacity(0.85))
+                                    .padding(.top, 8)
+                            }
+                            else if (numberOfWorkouts == 2) {
+                                Text("You completed your 2nd workout!")
+                                    .font(.headline)
+                                    .foregroundColor(.white.opacity(0.85))
+                                    .padding(.top, 8)
+                            }
+                            else if (numberOfWorkouts == 3) {
+                                Text("You completed your 3rd workout!")
+                                    .font(.headline)
+                                    .foregroundColor(.white.opacity(0.85))
+                                    .padding(.top, 8)
+                            }
+                            else {
+                                Text("Congratulations on your \(numberOfWorkouts)th workout!")
+                                    .font(.headline)
+                                    .foregroundColor(.white.opacity(0.85))
+                                    .padding(.top, 8)
+                            }
 
                             // Trend chart
                             WeightTrendChart(logManager: logManager, showFullHistory: false)
+                            
+                            Text("You have lifted a total of \(formatWeight(totalWeightLifted)) lbs!")
+                                .font(.headline)
+                                .foregroundColor(.white.opacity(0.85))
+                                .padding(.top, 8)
                         }
                         .padding()
                         .background(Color.white.opacity(0.08))
@@ -92,11 +127,59 @@ struct WorkoutSummaryView: View {
                 .padding()
             }
         }
+        .onAppear {
+            fetchUserStats()
+        }
         .onDisappear {
             path = NavigationPath()
         }
     }
+    
+    func formatWeight(_ value: Double) -> String {
+        let absValue = abs(value)
+        let suffix: String
+        let scaled: Double
+
+        switch absValue {
+        case 1_000_000_000...:
+            scaled = value / 1_000_000_000
+            suffix = "B"
+        case 1_000_000...:
+            scaled = value / 1_000_000
+            suffix = "M"
+        case 1_000...:
+            scaled = value / 1_000
+            suffix = "K"
+        default:
+            return String(format: "%.0f", value)
+        }
+
+        if scaled.truncatingRemainder(dividingBy: 1) == 0 {
+            return "\(Int(scaled))\(suffix)"
+        } else {
+            return String(format: "%.1f%@", scaled, suffix)
+        }
+    }
+
+    
+    func fetchUserStats() {
+        guard let uid = Auth.auth().currentUser?.uid else { return }
+
+        let userRef = Firestore.firestore().collection("users").document(uid)
+        userRef.getDocument { docSnapshot, error in
+            if let error = error {
+                print("Error fetching stats: \(error)")
+                return
+            }
+
+            if let data = docSnapshot?.data() {
+                numberOfWorkouts = data["numberOfWorkouts"] as? Int ?? 0
+                totalWeightLifted = data["totalWeightLifted"] as? Double ?? 0.0
+            }
+        }
+    }
 }
+
 
 @ViewBuilder
 private func exerciseSummary(for workout: WorkoutSessionLog) -> some View {

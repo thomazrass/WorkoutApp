@@ -51,6 +51,9 @@ struct LogWorkoutView: View {
                     }
 
                     Button(action: {
+                        
+                        // TODO in logManager, add 1 workout to total and total weight
+                        
                         saveCurrentLog()
                         logManager.finishSession(type: workout.type,
                                                  sessionStart: sessionStart)
@@ -354,7 +357,7 @@ struct LogWorkoutView: View {
                         currentExerciseIndex -= 1
                     }) {
                         Text("Previous")
-                            .frame(maxWidth: .infinity)          // 🔸 label stretches
+                            .frame(maxWidth: .infinity)          // label stretches
                             .padding()
                             .background(Color(red: 0.5, green: 0, blue: 0))
                             .foregroundColor(.white)
@@ -370,7 +373,7 @@ struct LogWorkoutView: View {
                         currentExerciseIndex += 1
                     }) {
                         Text("Next")
-                            .frame(maxWidth: .infinity)          // 🔸 label stretches
+                            .frame(maxWidth: .infinity)          // label stretches
                             .padding()
                             .background(Color.blue)
                             .foregroundColor(.white)

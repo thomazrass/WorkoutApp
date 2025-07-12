@@ -28,49 +28,62 @@ struct WeightTrendChart: View {
     }
 
     var body: some View {
-        Chart(points) { p in
-            if points.count > 1 {
-                LineMark(
-                    x: .value("Date",  p.date),
-                    y: .value("Total", p.total)
-                )
-                .foregroundStyle(Color(red: 0.6, green: 0.0, blue: 0.1))
-            }
-            PointMark(
-                x: .value("Date",  p.date),
-                y: .value("Total", p.total)
-            )
-            .symbolSize(30)
-            .foregroundStyle(Color.black)
+        let now = Date()
+        let thirtyDaysAgo = Calendar.current.date(byAdding: .day, value: -30, to: now)!
+        let xDomain: ClosedRange<Date> = showFullHistory
+            ? (points.first?.date ?? thirtyDaysAgo)...(points.last?.date ?? now)
+            : thirtyDaysAgo...now
 
+        let yMax = max(points.map(\.total).max() ?? 100, 100)  // at least 100 for scale
+        let yDomain: ClosedRange<Double> = 0...yMax
+
+        Chart {
+            if points.isEmpty {
+                // Invisible line to force axis rendering
+                LineMark(
+                    x: .value("Date", thirtyDaysAgo),
+                    y: .value("Total", 0)
+                )
+                .opacity(0)
+                LineMark(
+                    x: .value("Date", now),
+                    y: .value("Total", yMax)
+                )
+                .opacity(0)
+            } else {
+                ForEach(points) { p in
+                    if points.count > 1 {
+                        LineMark(
+                            x: .value("Date",  p.date),
+                            y: .value("Total", p.total)
+                        )
+                        .foregroundStyle(Color(red: 0.6, green: 0.0, blue: 0.1))
+                    }
+
+                    PointMark(
+                        x: .value("Date",  p.date),
+                        y: .value("Total", p.total)
+                    )
+                    .symbolSize(30)
+                    .foregroundStyle(Color.black)
+                }
+            }
         }
+        .chartXScale(domain: xDomain)
+        .chartYScale(domain: yDomain)
+
         .chartXAxisLabel(position: .bottom, alignment: .center) {
-                    Text("Date")
-                        .foregroundColor(.white)
+            Text("Date").foregroundColor(.white)
         }
         .chartYAxisLabel(position: .leading, alignment: .center) {
-            Text("Weight (lb)")
-                .foregroundColor(.white)
+            Text("Weight (lb)").foregroundColor(.white)
         }
         .chartXAxis {
-            if showFullHistory {
-                AxisMarks(values: .stride(by: .day, count: 7)) { value in
-                    AxisGridLine()
-                    AxisValueLabel {
-                        if let date = value.as(Date.self) {
-                            Text(date, format: .dateTime.month().day())
-                                .frame(width: 30) // optional: keep spacing tight
-                        }
-                    }
-                }
-            } else {
-                AxisMarks(values: .automatic(desiredCount: 5)) { value in
-                    AxisGridLine()
-                    AxisValueLabel(format: .dateTime.month().day(), centered: true)
-                }
+            AxisMarks(values: .automatic(desiredCount: 5)) { value in
+                AxisGridLine()
+                AxisValueLabel(format: .dateTime.month().day(), centered: true)
             }
         }
-
         .chartYAxis {
             AxisMarks(position: .trailing) { value in
                 AxisGridLine()
@@ -87,14 +100,12 @@ struct WeightTrendChart: View {
             }
         }
 
-
-
-
         .frame(height: 250)
         .padding()
         .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 12))
         .padding()
     }
+
 
     // tiny helper struct
     private struct Point: Identifiable {

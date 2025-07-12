@@ -71,13 +71,13 @@ final class FriendManager {
                 var senderFollowing = senderSnap["following"] as? [String] ?? []
                 var senderSent = senderSnap["sentRequests"] as? [String] ?? []
 
-                print("🧾 currentReceived: \(currentReceived)")
-                print("📨 senderSent: \(senderSent)")
-                print("🔍 checking: does currentReceived contain \(senderId)?")
-                print("🔍 checking: does senderSent contain \(currentUserId)?")
+                print("currentReceived: \(currentReceived)")
+                print("senderSent: \(senderSent)")
+                print("checking: does currentReceived contain \(senderId)?")
+                print("checking: does senderSent contain \(currentUserId)?")
 
                 guard currentReceived.contains(senderId), senderSent.contains(currentUserId) else {
-                    print("❌ Missing expected values in sent/received — not accepting request")
+                    print("Missing expected values in sent/received — not accepting request")
                     return nil
                 }
 
@@ -229,7 +229,7 @@ final class FriendManager {
                 transaction.updateData(["following": currentFollowing], forDocument: currentRef)
                 transaction.updateData(["followers": targetFollowers], forDocument: targetRef)
 
-                print("✅ Unfollowed user")
+                print("Unfollowed user")
                 return nil
 
             } catch {

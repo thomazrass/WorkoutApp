@@ -2,15 +2,19 @@ import SwiftUI
 
 enum AppRoute {
     case logWorkout(Workout)
-    case friendsView(startingTab: FriendsView.FollowTab)
+    case friendsView(user: AppUser?, tab: FriendsView.FollowTab)
+    case otherUserProfile(AppUser)
 }
+
 extension AppRoute: Equatable {
-    static func == (lhs: Self, rhs: Self) -> Bool {
+    static func == (lhs: AppRoute, rhs: AppRoute) -> Bool {
         switch (lhs, rhs) {
-        case let (.logWorkout(a), .logWorkout(b)):
-            return a === b
-        case let (.friendsView(tab1), .friendsView(tab2)):
-            return tab1 == tab2
+        case (.logWorkout(let l), .logWorkout(let r)):
+            return ObjectIdentifier(l) == ObjectIdentifier(r)
+        case (.friendsView(let l), .friendsView(let r)):
+            return l == r
+        case (.otherUserProfile(let l), .otherUserProfile(let r)):
+            return l.id == r.id
         default:
             return false
         }
@@ -20,13 +24,25 @@ extension AppRoute: Equatable {
 extension AppRoute: Hashable {
     func hash(into hasher: inout Hasher) {
         switch self {
-        case .logWorkout(let w):
-            hasher.combine(ObjectIdentifier(w))
-        case .friendsView(let tab):
+        case .logWorkout(let workout):
+            hasher.combine("logWorkout")
+            hasher.combine(ObjectIdentifier(workout))
+
+        case .friendsView(let user, let tab):
+            hasher.combine("friendsView")
+            hasher.combine(user?.id ?? "self")
             hasher.combine(tab)
+
+        case .otherUserProfile(let user):
+            hasher.combine("otherUserProfile")
+            hasher.combine(user.id)
         }
     }
 }
+
+
+
+
 
 
 struct ContentView: View {

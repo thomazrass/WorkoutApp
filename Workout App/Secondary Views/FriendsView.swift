@@ -5,9 +5,11 @@ import FirebaseFirestore
 struct AppUser: Identifiable, Hashable {
     let id: String
     let name: String
+    let username: String
 }
 
 struct FriendsView: View {
+    let viewingUser: AppUser? // nil means current user
     @State private var searchText = ""
     @State private var followers: [AppUser] = []
     @State private var following: [AppUser] = []
@@ -16,7 +18,11 @@ struct FriendsView: View {
     @State private var selectedTab: FollowTab = .following
     @State private var followRequests: [AppUser] = []
     @State private var pendingRequests: [AppUser] = []
-
+    @Binding var path: NavigationPath
+    
+    var isOwnProfile: Bool {
+        return viewingUser == nil
+    }
 
 
     enum FollowTab: String, CaseIterable {
@@ -24,8 +30,10 @@ struct FriendsView: View {
         case followers = "Followers"
     }
     
-    init(startingTab: FollowTab = .following) {
+    init(startingTab: FollowTab = .following, viewingUser: AppUser? = nil, path: Binding<NavigationPath>) {
         _selectedTab = State(initialValue: startingTab)
+        self.viewingUser = viewingUser
+        self._path = path
     }
 
     var body: some View {
@@ -76,7 +84,8 @@ struct FriendsView: View {
                                                 try? await FriendManager.shared.cancelFollowRequest(senderId: currentUserId, receiverId: user.id)
                                                 await fetchFriendData()
                                             }
-                                        }
+                                        },
+                                        path: $path
                                     )
                                 }
                             }
@@ -93,7 +102,8 @@ struct FriendsView: View {
                                             try? await FriendManager.shared.unfollowUser(currentUserId: currentUserId, targetId: user.id)
                                             await fetchFriendData()
                                         }
-                                    }
+                                    },
+                                    path: $path
                                 )
                             }
                         } else {
@@ -110,7 +120,8 @@ struct FriendsView: View {
                                             try? await FriendManager.shared.removeFollower(currentUserId: currentUserId, followerId: user.id)
                                             await fetchFriendData()
                                         }
-                                    }
+                                    },
+                                    path: $path
                                 )
 
                             }
@@ -132,7 +143,8 @@ struct FriendsView: View {
                                             await fetchFriendData()
                                             self.searchText = ""
                                         }
-                                    }
+                                    },
+                                    path: $path
 
                                 )
                             }
@@ -158,7 +170,8 @@ struct FriendsView: View {
                                             try? await FriendManager.shared.denyFollowRequest(currentUserId: currentUserId, senderId: user.id)
                                             await fetchFriendData()
                                         }
-                                    }
+                                    },
+                                    path: $path
                                 )
                             }
                         }
@@ -185,8 +198,10 @@ struct FriendsView: View {
     }
 
     func fetchFriendData() async {
-        guard let currentUserId else { return }
-        let userRef = Firestore.firestore().collection("users").document(currentUserId)
+        let targetUserId = viewingUser?.id ?? currentUserId
+        guard let targetUserId else { return }
+
+        let userRef = Firestore.firestore().collection("users").document(targetUserId)
 
         do {
             let snapshot = try await userRef.getDocument()
@@ -199,22 +214,29 @@ struct FriendsView: View {
 
             let usersRef = Firestore.firestore().collection("users")
 
-            async let followingUsers: [AppUser] = fetchUsers(ids: followingIds.filter { !$0.isEmpty }, usersRef: usersRef)
-            async let followerUsers: [AppUser] = fetchUsers(ids: followerIds.filter { !$0.isEmpty }, usersRef: usersRef)
-            async let requestUsers: [AppUser] = fetchUsers(ids: requestIds.filter { !$0.isEmpty }, usersRef: usersRef)
-            async let sentUsers: [AppUser] = fetchUsers(ids: sentIds.filter { !$0.isEmpty }, usersRef: usersRef)
-
+            async let followingUsers: [AppUser] = fetchUsers(ids: followingIds, usersRef: usersRef)
+            async let followerUsers: [AppUser] = fetchUsers(ids: followerIds, usersRef: usersRef)
 
             self.following = try await followingUsers
             self.followers = try await followerUsers
-            self.followRequests = try await requestUsers  // Make sure this @State exists in your View
-            self.pendingRequests = try await sentUsers
 
+            // Only load request-related data if it's *your* profile
+            if viewingUser == nil {
+                async let requestUsers: [AppUser] = fetchUsers(ids: requestIds, usersRef: usersRef)
+                async let sentUsers: [AppUser] = fetchUsers(ids: sentIds, usersRef: usersRef)
+
+                self.followRequests = try await requestUsers
+                self.pendingRequests = try await sentUsers
+            } else {
+                self.followRequests = []
+                self.pendingRequests = []
+            }
 
         } catch {
             print("Error fetching friend data: \(error)")
         }
     }
+
 
     
     func searchForNewUsers() async {
@@ -234,7 +256,8 @@ struct FriendsView: View {
             let snapshot = try await query.getDocuments()
             let all = snapshot.documents.compactMap { doc -> AppUser? in
                 guard let name = doc["name"] as? String else { return nil }
-                return AppUser(id: doc.documentID, name: name)
+                guard let username = doc["username"] as? String else { return nil }
+                return AppUser(id: doc.documentID, name: name, username: username)
             }
 
             // Remove people you're already connected with
@@ -263,10 +286,11 @@ struct FriendsView: View {
                     let doc = try await usersRef.document(id).getDocument()
                     guard doc.exists,
                           let userData = doc.data(),
-                          let name = userData["name"] as? String else {
+                          let name = userData["name"] as? String,
+                          let username = userData["username"] as? String else {
                         return nil
                     }
-                    return AppUser(id: id, name: name)
+                    return AppUser(id: id, name: name, username: username)
                 }
             }
 
@@ -277,6 +301,7 @@ struct FriendsView: View {
             }
         }
     }
+
 
 
     func filtered(_ list: [AppUser]) -> [AppUser] {
@@ -304,86 +329,93 @@ struct FollowRow: View {
     let rowType: FollowRowType
     var onAccept: (() -> Void)?
     var onDeny: (() -> Void)?
+    @Binding var path: NavigationPath
+    var showButtons: Bool = true
 
     var body: some View {
-        HStack {
-            Image(systemName: "person.crop.circle.fill")
-                .resizable()
-                .frame(width: 40, height: 40)
-                .foregroundColor(.white)
-
-            Text(user.name)
-                .foregroundColor(.white)
-                .font(.headline)
-
-            Spacer()
-
-            switch rowType {
-            case .following:
-                Button("Unfollow", action: { onAccept?() })
-                    .font(.subheadline)
-                    .foregroundColor(.white.opacity(0.8))
-                    .padding(.horizontal, 10)
-                    .padding(.vertical, 6)
-                    .overlay(
-                        RoundedRectangle(cornerRadius: 8)
-                            .stroke(Color.white.opacity(0.3), lineWidth: 1)
-                    )
-
-            case .follower:
-                Button("Remove", action: { onDeny?() })
-                    .font(.subheadline)
-                    .foregroundColor(.white.opacity(0.8))
-                    .padding(.horizontal, 10)
-                    .padding(.vertical, 6)
-                    .overlay(
-                        RoundedRectangle(cornerRadius: 8)
-                            .stroke(Color.white.opacity(0.2), lineWidth: 1)
-                    )
-
-            case .searchResult:
-                Button("Send Request", action: { onAccept?() })
-                    .font(.subheadline)
-                    .foregroundColor(.white.opacity(0.9))
-                    .padding(.horizontal, 10)
-                    .padding(.vertical, 6)
-                    .overlay(
-                        RoundedRectangle(cornerRadius: 8)
-                            .stroke(Color.white.opacity(0.25), lineWidth: 1)
-                    )
-
+        NavigationLink(destination: OtherUserProfileView(user: user, path: $path)) {
+            HStack {
+                Image(systemName: "person.crop.circle.fill")
+                    .resizable()
+                    .frame(width: 40, height: 40)
+                    .foregroundColor(.white)
                 
-            case .request:
-                HStack {
-                    Button("Accept", action: { onAccept?() })
+                Text(user.name)
+                    .foregroundColor(.white)
+                    .font(.headline)
+                
+                Spacer()
+                
+                if (showButtons) {
+                    
+                    switch rowType {
+                    case .following:
+                        Button("Unfollow", action: { onAccept?() })
+                            .font(.subheadline)
+                            .foregroundColor(.white.opacity(0.8))
+                            .padding(.horizontal, 10)
+                            .padding(.vertical, 6)
+                            .overlay(
+                                RoundedRectangle(cornerRadius: 8)
+                                    .stroke(Color.white.opacity(0.3), lineWidth: 1)
+                            )
+                        
+                    case .follower:
+                        Button("Remove", action: { onDeny?() })
+                            .font(.subheadline)
+                            .foregroundColor(.white.opacity(0.8))
+                            .padding(.horizontal, 10)
+                            .padding(.vertical, 6)
+                            .overlay(
+                                RoundedRectangle(cornerRadius: 8)
+                                    .stroke(Color.white.opacity(0.2), lineWidth: 1)
+                            )
+                        
+                    case .searchResult:
+                        Button("Add", action: { onAccept?() })
+                            .font(.subheadline)
+                            .foregroundColor(.white.opacity(0.9))
+                            .padding(.horizontal, 10)
+                            .padding(.vertical, 6)
+                            .overlay(
+                                RoundedRectangle(cornerRadius: 8)
+                                    .stroke(Color.white.opacity(0.25), lineWidth: 1)
+                            )
+                        
+                        
+                    case .request:
+                        HStack {
+                            Button("Accept", action: { onAccept?() })
                                 .font(.subheadline)
                                 .foregroundColor(.white)
                                 .padding(.horizontal, 10)
                                 .padding(.vertical, 6)
                                 .background(Color.green.opacity(0.25)) // softer green
                                 .cornerRadius(8)
-
-                    Button("Deny", action: { onDeny?() })
-                        .font(.subheadline)
-                        .foregroundColor(.white)
-                        .padding(.horizontal, 10)
-                        .padding(.vertical, 6)
-                        .background(Color.red.opacity(0.25)) // softer red
-                        .cornerRadius(8)
+                            
+                            Button("Deny", action: { onDeny?() })
+                                .font(.subheadline)
+                                .foregroundColor(.white)
+                                .padding(.horizontal, 10)
+                                .padding(.vertical, 6)
+                                .background(Color.red.opacity(0.25)) // softer red
+                                .cornerRadius(8)
+                        }
+                        
+                    case .pending:
+                        Button("Cancel", action: { onDeny?() })
+                            .font(.subheadline)
+                            .foregroundColor(.white)
+                            .padding(.horizontal, 10)
+                            .padding(.vertical, 6)
+                            .background(Color.white.opacity(0.15))
+                            .cornerRadius(8)
+                        
+                    }
                 }
-            
-            case .pending:
-                Button("Cancel", action: { onDeny?() })
-                    .font(.subheadline)
-                    .foregroundColor(.white)
-                    .padding(.horizontal, 10)
-                    .padding(.vertical, 6)
-                    .background(Color.white.opacity(0.15))
-                    .cornerRadius(8)
-
             }
+            .padding(.vertical, 4)
         }
-        .padding(.vertical, 4)
     }
 }
 
@@ -402,6 +434,6 @@ enum FollowRowType {
 
 
 #Preview {
-    FriendsView()
+    FriendsView(path: .constant(NavigationPath()))
 }
 

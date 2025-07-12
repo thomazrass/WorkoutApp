@@ -13,6 +13,7 @@
 		D81868942C46D6FF007C7A87 /* Workout_AppTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D81868932C46D6FF007C7A87 /* Workout_AppTests.swift */; };
 		D818689E2C46D6FF007C7A87 /* Workout_AppUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D818689D2C46D6FF007C7A87 /* Workout_AppUITests.swift */; };
 		D81868A02C46D6FF007C7A87 /* Workout_AppUITestsLaunchTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D818689F2C46D6FF007C7A87 /* Workout_AppUITestsLaunchTests.swift */; };
+		D866E49F2E111D9F000F288F /* WorkoutLogManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = D866E49C2E111D9F000F288F /* WorkoutLogManager.swift */; };
 		D867EC7C2D444014005927AC /* UserDefaaults.swift in Sources */ = {isa = PBXBuildFile; fileRef = D867EC7B2D44400F005927AC /* UserDefaaults.swift */; };
 		D86C087B2DE79D39008F99B2 /* SignInEmailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D86C087A2DE79D2D008F99B2 /* SignInEmailView.swift */; };
 		D86C087D2DE79D8E008F99B2 /* AuthenticationView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D86C087C2DE79D8E008F99B2 /* AuthenticationView.swift */; };
@@ -21,6 +22,7 @@
 		D86C08842DE7A6E6008F99B2 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D86C08832DE7A6DE008F99B2 /* SettingsView.swift */; };
 		D86C08862DE81EF2008F99B2 /* FirebaseFirestore in Frameworks */ = {isa = PBXBuildFile; productRef = D86C08852DE81EF2008F99B2 /* FirebaseFirestore */; };
 		D86C08D92DF68C0F008F99B2 /* FriendManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = D86C08D82DF68C02008F99B2 /* FriendManager.swift */; };
+		D8775CFE2E2239BF00F572EE /* FirebaseStorage in Frameworks */ = {isa = PBXBuildFile; productRef = D8775CFD2E2239BF00F572EE /* FirebaseStorage */; };
 		D8786AFE2DE6546E0085002C /* GoogleService-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = D8786AFD2DE6546E0085002C /* GoogleService-Info.plist */; };
 		D8786B012DE655C90085002C /* FirebaseAnalytics in Frameworks */ = {isa = PBXBuildFile; productRef = D8786B002DE655C90085002C /* FirebaseAnalytics */; };
 		D8786B2C2DE799690085002C /* FirebaseAuth in Frameworks */ = {isa = PBXBuildFile; productRef = D8786B2B2DE799690085002C /* FirebaseAuth */; };
@@ -54,6 +56,7 @@
 		D81868992C46D6FF007C7A87 /* Workout AppUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = "Workout AppUITests.xctest"; sourceTree = BUILT_PRODUCTS_DIR; };
 		D818689D2C46D6FF007C7A87 /* Workout_AppUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Workout_AppUITests.swift; sourceTree = "<group>"; };
 		D818689F2C46D6FF007C7A87 /* Workout_AppUITestsLaunchTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Workout_AppUITestsLaunchTests.swift; sourceTree = "<group>"; };
+		D866E49C2E111D9F000F288F /* WorkoutLogManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorkoutLogManager.swift; sourceTree = "<group>"; };
 		D867EC7B2D44400F005927AC /* UserDefaaults.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UserDefaaults.swift; sourceTree = "<group>"; };
 		D86C087A2DE79D2D008F99B2 /* SignInEmailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SignInEmailView.swift; sourceTree = "<group>"; };
 		D86C087C2DE79D8E008F99B2 /* AuthenticationView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuthenticationView.swift; sourceTree = "<group>"; };
@@ -61,6 +64,7 @@
 		D86C08812DE7A455008F99B2 /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
 		D86C08832DE7A6DE008F99B2 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
 		D86C08D82DF68C02008F99B2 /* FriendManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FriendManager.swift; sourceTree = "<group>"; };
+		D8775CFB2E2235E600F572EE /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		D8786AFD2DE6546E0085002C /* GoogleService-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "GoogleService-Info.plist"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -77,6 +81,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				D8786B012DE655C90085002C /* FirebaseAnalytics in Frameworks */,
+				D8775CFE2E2239BF00F572EE /* FirebaseStorage in Frameworks */,
 				D8786B2C2DE799690085002C /* FirebaseAuth in Frameworks */,
 				D86C08862DE81EF2008F99B2 /* FirebaseFirestore in Frameworks */,
 			);
@@ -102,6 +107,7 @@
 		D81868752C46D6FE007C7A87 = {
 			isa = PBXGroup;
 			children = (
+				D8775CFB2E2235E600F572EE /* Info.plist */,
 				D81868802C46D6FE007C7A87 /* Workout App */,
 				D81868922C46D6FF007C7A87 /* Workout AppTests */,
 				D818689C2C46D6FF007C7A87 /* Workout AppUITests */,
@@ -123,9 +129,9 @@
 		D81868802C46D6FE007C7A87 /* Workout App */ = {
 			isa = PBXGroup;
 			children = (
-				D86C08D72DF68BF9008F99B2 /* Friends */,
 				D867EC7B2D44400F005927AC /* UserDefaaults.swift */,
 				D81868812C46D6FE007C7A87 /* Workout_AppApp.swift */,
+				D866E4A12E112004000F288F /* Managers */,
 				D8786B2D2DE799E50085002C /* Authentication */,
 				D88FE9142DCFDB1D003B59D8 /* Secondary Views */,
 				D88FE90C2DCFDA5F003B59D8 /* Main Views */,
@@ -164,12 +170,14 @@
 			path = "Workout AppUITests";
 			sourceTree = "<group>";
 		};
-		D86C08D72DF68BF9008F99B2 /* Friends */ = {
+		D866E4A12E112004000F288F /* Managers */ = {
 			isa = PBXGroup;
 			children = (
 				D86C08D82DF68C02008F99B2 /* FriendManager.swift */,
+				D86C087F2DE79F73008F99B2 /* AuthenticationManager.swift */,
+				D866E49C2E111D9F000F288F /* WorkoutLogManager.swift */,
 			);
-			path = Friends;
+			path = Managers;
 			sourceTree = "<group>";
 		};
 		D8786B2A2DE799690085002C /* Frameworks */ = {
@@ -186,7 +194,6 @@
 				D86C08832DE7A6DE008F99B2 /* SettingsView.swift */,
 				D86C087C2DE79D8E008F99B2 /* AuthenticationView.swift */,
 				D86C087A2DE79D2D008F99B2 /* SignInEmailView.swift */,
-				D86C087F2DE79F73008F99B2 /* AuthenticationManager.swift */,
 			);
 			path = Authentication;
 			sourceTree = "<group>";
@@ -336,6 +343,7 @@
 				D86C08D92DF68C0F008F99B2 /* FriendManager.swift in Sources */,
 				D86C08802DE79F7D008F99B2 /* AuthenticationManager.swift in Sources */,
 				D86C087B2DE79D39008F99B2 /* SignInEmailView.swift in Sources */,
+				D866E49F2E111D9F000F288F /* WorkoutLogManager.swift in Sources */,
 				D86C08822DE7A45A008F99B2 /* RootView.swift in Sources */,
 				D86C08842DE7A6E6008F99B2 /* SettingsView.swift in Sources */,
 				D86C087D2DE79D8E008F99B2 /* AuthenticationView.swift in Sources */,
@@ -504,7 +512,8 @@
 				DEVELOPMENT_TEAM = NLFGQ9ABR8;
 				ENABLE_HARDENED_RUNTIME = YES;
 				ENABLE_PREVIEWS = YES;
-				GENERATE_INFOPLIST_FILE = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = "/Users/thomazrassier/Documents/WorkoutApp/Workout App/Info.plist";
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.healthcare-fitness";
 				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphoneos*]" = YES;
 				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphonesimulator*]" = YES;
@@ -545,7 +554,8 @@
 				DEVELOPMENT_TEAM = NLFGQ9ABR8;
 				ENABLE_HARDENED_RUNTIME = YES;
 				ENABLE_PREVIEWS = YES;
-				GENERATE_INFOPLIST_FILE = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = "/Users/thomazrassier/Documents/WorkoutApp/Workout App/Info.plist";
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.healthcare-fitness";
 				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphoneos*]" = YES;
 				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphonesimulator*]" = YES;
@@ -720,6 +730,11 @@
 			isa = XCSwiftPackageProductDependency;
 			package = D8786AFF2DE655C90085002C /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
 			productName = FirebaseFirestore;
+		};
+		D8775CFD2E2239BF00F572EE /* FirebaseStorage */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = D8786AFF2DE655C90085002C /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseStorage;
 		};
 		D8786B002DE655C90085002C /* FirebaseAnalytics */ = {
 			isa = XCSwiftPackageProductDependency;

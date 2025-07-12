@@ -24,7 +24,7 @@ struct MainAppView: View {
                 .ignoresSafeArea()
 
                 VStack(spacing: 0) {
-                    // MAIN BODY (switches views)
+                    // MAIN BODY
                     Group {
                         switch currentScreen {
                         case .home:
@@ -38,121 +38,13 @@ struct MainAppView: View {
                         }
                     }
 
-                    HStack {
-                        Spacer()
-
-                        if currentScreen == .saved {
-                            Button {
-                                currentScreen = .saved
-                            } label: {
-                                VStack {
-                                    Image(systemName: "folder")
-                                    Text("Saved")
-                                }.foregroundColor(Color.red)
-                            }
-                        }
-                        else {
-                            Button {
-                                currentScreen = .saved
-                            } label: {
-                                VStack {
-                                    Image(systemName: "folder")
-                                    Text("Saved")
-                                }.foregroundColor(Color.white)
-                            }
-                        }
-
-                        Spacer()
-
-                        if currentScreen == .create {
-                            Button {
-                                currentScreen = .create
-                            } label: {
-                                VStack {
-                                    Image(systemName: "plus.circle")
-                                    Text("Create")
-                                }.foregroundColor(Color.red)
-                            }
-                        }
-                        else {
-                            Button {
-                                currentScreen = .create
-                            } label: {
-                                VStack {
-                                    Image(systemName: "plus.circle")
-                                    Text("Create")
-                                }.foregroundColor(Color.white)
-                            }
-                        }
-
-                        Spacer()
-                        
-                        if currentScreen == .home {
-                            Button {
-                                currentScreen = .home
-                            } label: {
-                                VStack {
-                                    Image(systemName: "house")
-                                    Text("Home")
-                                }.foregroundColor(Color.red)
-                            }
-                        }
-                        else {
-                            Button {
-                                currentScreen = .home
-                            } label: {
-                                VStack {
-                                    Image(systemName: "house")
-                                    Text("Home")
-                                }.foregroundColor(Color.white)
-                            }
-                        }
-
-                        Spacer()
-
-                        if currentScreen == .history {
-                            Button {
-                                currentScreen = .history
-                            } label: {
-                                VStack {
-                                    Image(systemName: "clock.arrow.circlepath")
-                                    Text("History")
-                                }
-                                .foregroundColor(Color.red)
-                            }
-                        }
-                        else {
-                            Button {
-                                currentScreen = .history
-                            } label: {
-                                VStack {
-                                    Image(systemName: "clock.arrow.circlepath")
-                                    Text("History")
-                                }
-                                .foregroundColor(Color.white)
-                            }
-                        }
-
-                        Spacer()
-
-                    }
-                    .padding(.vertical, 10)
-                    .background(Color.black.opacity(0.95))
+                    // BOTTOM NAV BAR
+                    bottomNavBar
                 }
             }
             .toolbar {
                 ToolbarItemGroup(placement: .navigationBarLeading) {
-                    HStack {
-                        NavigationLink(destination: ProfileView(showSignInView: $showSignInView, path: $path)) {
-                            Label("Profile", systemImage: "person.circle")
-                                .foregroundColor(.white)
-                        }
-
-                        NavigationLink(destination: FriendsView()) {
-                            Label("Friends", systemImage: "person.2")
-                                .foregroundColor(.white)
-                        }
-                    }
+                    profileAndFriendsLinks
                 }
 
                 ToolbarItem(placement: .principal) {
@@ -170,18 +62,62 @@ struct MainAppView: View {
             }
             .toolbarBackground(Color.black.opacity(0.9), for: .navigationBar)
             .toolbarBackground(.visible, for: .navigationBar)
-            .navigationBarTitleDisplayMode(.inline) 
+            .navigationBarTitleDisplayMode(.inline)
 
             .navigationDestination(for: AppRoute.self) { route in
                 switch route {
                 case .logWorkout(let workout):
                     LogWorkoutView(workout: workout, path: $path)
-                case .friendsView(let startingTab):
-                        FriendsView(startingTab: startingTab)
+
+                case .friendsView(let user, let tab):
+                    FriendsView(startingTab: tab, viewingUser: user, path: $path)
+
+                case .otherUserProfile(let user):
+                    OtherUserProfileView(user: user, path: $path)
                 }
+            }
+
+        }
+    }
+
+    private var bottomNavBar: some View {
+        HStack {
+            navButton(for: .saved, icon: "folder", label: "Saved")
+            navButton(for: .create, icon: "plus.circle", label: "Create")
+            navButton(for: .home, icon: "house", label: "Home")
+            navButton(for: .history, icon: "clock.arrow.circlepath", label: "History")
+        }
+        .padding(.vertical, 10)
+        .background(Color.black.opacity(0.95))
+    }
+
+    private func navButton(for screen: AppScreen, icon: String, label: String) -> some View {
+        Button {
+            currentScreen = screen
+        } label: {
+            VStack {
+                Image(systemName: icon)
+                Text(label)
+            }
+            .foregroundColor(currentScreen == screen ? Color.red : Color.white)
+        }
+        .frame(maxWidth: .infinity)
+    }
+
+    private var profileAndFriendsLinks: some View {
+        HStack {
+            NavigationLink(destination: ProfileView(showSignInView: $showSignInView, path: $path)) {
+                Label("Profile", systemImage: "person.circle")
+                    .foregroundColor(.white)
+            }
+
+            NavigationLink(destination: FriendsView(startingTab: .following, viewingUser: nil, path: $path)) {
+                Label("Friends", systemImage: "person.2")
+                .foregroundColor(.white)
             }
         }
     }
+
     func titleForScreen(_ screen: AppScreen) -> String {
         switch screen {
         case .home: return "HOME"
@@ -191,6 +127,7 @@ struct MainAppView: View {
         }
     }
 }
+
 
 #Preview {
     MainAppView(showSignInView: .constant(false))
