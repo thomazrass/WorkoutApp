@@ -1,12 +1,16 @@
 import SwiftUI
 import FirebaseAuth
 import FirebaseFirestore
+import SDWebImageSwiftUI
+
 
 struct AppUser: Identifiable, Hashable {
     let id: String
     let name: String
     let username: String
+    let profilePhotoUrl: String?
 }
+
 
 struct FriendsView: View {
     let viewingUser: AppUser? // nil means current user
@@ -255,10 +259,14 @@ struct FriendsView: View {
 
             let snapshot = try await query.getDocuments()
             let all = snapshot.documents.compactMap { doc -> AppUser? in
-                guard let name = doc["name"] as? String else { return nil }
-                guard let username = doc["username"] as? String else { return nil }
-                return AppUser(id: doc.documentID, name: name, username: username)
+                guard let name = doc["name"] as? String,
+                      let username = doc["username"] as? String else {
+                    return nil
+                }
+                let profilePhotoUrl = doc["profilePhotoURL"] as? String
+                return AppUser(id: doc.documentID, name: name, username: username, profilePhotoUrl: profilePhotoUrl)
             }
+
 
             // Remove people you're already connected with
             let currentDoc = try await usersRef.document(currentUserId).getDocument()
@@ -290,7 +298,10 @@ struct FriendsView: View {
                           let username = userData["username"] as? String else {
                         return nil
                     }
-                    return AppUser(id: id, name: name, username: username)
+                    
+                    let profilePhotoUrl = userData["profilePhotoURL"] as? String
+                    return AppUser(id: id, name: name, username: username, profilePhotoUrl: profilePhotoUrl)
+
                 }
             }
 
@@ -301,6 +312,7 @@ struct FriendsView: View {
             }
         }
     }
+
 
 
 
@@ -335,10 +347,19 @@ struct FollowRow: View {
     var body: some View {
         NavigationLink(destination: OtherUserProfileView(user: user, path: $path)) {
             HStack {
-                Image(systemName: "person.crop.circle.fill")
-                    .resizable()
-                    .frame(width: 40, height: 40)
-                    .foregroundColor(.white)
+                if let urlString = user.profilePhotoUrl, let url = URL(string: urlString) {
+                    WebImage(url: url)
+                        .resizable()
+                        .scaledToFill()
+                        .frame(width: 40, height: 40)
+                        .clipShape(Circle())
+                } else {
+                    Image(systemName: "person.crop.circle.fill")
+                        .resizable()
+                        .frame(width: 40, height: 40)
+                        .foregroundColor(.white.opacity(0.85))
+                }
+
                 
                 Text(user.name)
                     .foregroundColor(.white)

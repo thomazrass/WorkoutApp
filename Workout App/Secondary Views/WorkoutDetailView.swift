@@ -101,7 +101,11 @@ struct WorkoutDetailView: View {
                       .fontWeight(.bold)
                       .foregroundColor(.white)
                       .frame(maxWidth: .infinity, minHeight: 50)
-                      .background(Color.green)
+                      .background(LinearGradient(
+                        gradient: Gradient(colors: [Color(red: 0, green: 0.1, blue: 0), Color(red: 0, green: 0.7, blue: 0)]),
+                          startPoint: .leading,
+                          endPoint: .trailing
+                      ))
                       .cornerRadius(15)
                 }
 

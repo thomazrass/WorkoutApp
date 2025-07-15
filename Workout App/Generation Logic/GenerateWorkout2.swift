@@ -175,7 +175,7 @@ struct GenerateWorkout2: View {
                                         .frame(maxWidth: .infinity, minHeight: 50)
                                         .padding()
                                         .background(LinearGradient(
-                                            gradient: Gradient(colors: [Color(red: 0.9, green: 0, blue: 0), Color(red: 0.7, green: 0, blue: 0)]),
+                                            gradient: Gradient(colors: [Color(red: 0.8, green: 0, blue: 0), Color(red: 0.1, green: 0, blue: 0)]),
                                             startPoint: .leading,
                                             endPoint: .trailing
                                         ))
@@ -194,7 +194,7 @@ struct GenerateWorkout2: View {
                                         .frame(maxWidth: .infinity, minHeight: 50)
                                         .padding()
                                         .background(LinearGradient(
-                                            gradient: Gradient(colors: [Color(red: 0.9, green: 0, blue: 0), Color(red: 0.7, green: 0, blue: 0)]),
+                                            gradient: Gradient(colors: [Color(red: 0.8, green: 0, blue: 0), Color(red: 0.1, green: 0, blue: 0)]),
                                             startPoint: .leading,
                                             endPoint: .trailing
                                         ))
@@ -212,7 +212,7 @@ struct GenerateWorkout2: View {
                                         .frame(maxWidth: .infinity, minHeight: 50)
                                         .padding()
                                         .background(LinearGradient(
-                                            gradient: Gradient(colors: [Color(red: 0.9, green: 0, blue: 0), Color(red: 0.7, green: 0, blue: 0)]),
+                                            gradient: Gradient(colors: [Color(red: 0.8, green: 0, blue: 0), Color(red: 0.1, green: 0, blue: 0)]),
                                             startPoint: .leading,
                                             endPoint: .trailing
                                         ))
@@ -230,7 +230,11 @@ struct GenerateWorkout2: View {
                                   .fontWeight(.bold)
                                   .foregroundColor(.white)
                                   .frame(maxWidth: .infinity, minHeight: 50)
-                                  .background(Color.green)
+                                  .background(LinearGradient(
+                                    gradient: Gradient(colors: [Color(red: 0, green: 0.1, blue: 0), Color(red: 0, green: 0.7, blue: 0)]),
+                                      startPoint: .leading,
+                                      endPoint: .trailing
+                                  ))
                                   .cornerRadius(15)
                             }
 
@@ -288,7 +292,11 @@ struct GenerateWorkout2: View {
                                 .foregroundColor(.white)
                                 .padding(.vertical, 10)
                                 .frame(maxWidth: .infinity)
-                                .background(Color.green)
+                                .background(LinearGradient(
+                                    gradient: Gradient(colors: [Color(red: 0, green: 0.1, blue: 0), Color(red: 0, green: 0.8, blue: 0)]),
+                                    startPoint: .leading,
+                                    endPoint: .trailing
+                                ))
                                 .cornerRadius(8)
                         }
 
@@ -300,7 +308,11 @@ struct GenerateWorkout2: View {
                                 .foregroundColor(.white)
                                 .padding(.vertical, 10)
                                 .frame(maxWidth: .infinity)
-                                .background(Color.red)
+                                .background(LinearGradient(
+                                    gradient: Gradient(colors: [Color(red: 0.8, green: 0, blue: 0), Color(red: 0.1, green: 0, blue: 0)]),
+                                    startPoint: .leading,
+                                    endPoint: .trailing
+                                ))
                                 .cornerRadius(8)
                         }
                     }
@@ -832,6 +844,31 @@ struct GenerateWorkout2: View {
     
     
 }
+
+struct GradientRedButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(.subheadline.bold())
+            .foregroundColor(.white)
+            .frame(maxWidth: .infinity, minHeight: 50)
+            .padding()
+            .background(
+                LinearGradient(
+                    gradient: Gradient(colors: configuration.isPressed
+                                       ? [Color(red: 0.6, green: 0, blue: 0),
+                                          Color(red: 0.4, green: 0, blue: 0)]
+                                       : [Color(red: 0.8, green: 0, blue: 0),
+                                          Color(red: 0.6, green: 0, blue: 0)]),
+                    startPoint: .leading,
+                    endPoint: .trailing
+                )
+            )
+            .cornerRadius(15)
+            .shadow(color: Color.black.opacity(0.3), radius: 5, x: 0, y: 3)
+            .scaleEffect(configuration.isPressed ? 0.98 : 1.0)
+    }
+}
+
 
 extension Workout {
     

@@ -111,14 +111,17 @@ struct WorkoutSummaryView: View {
                     }
 
                     Spacer()
-
                     Button {
                         dismiss()
                     } label: {
                         Text("Back to Home")
                             .font(.headline)
                             .frame(maxWidth: .infinity, minHeight: 44)
-                            .background(Color.blue)
+                            .background(LinearGradient(
+                                gradient: Gradient(colors: [Color(red: 0, green: 0, blue: 0.3), Color(red: 0, green: 0, blue: 0.8)]),
+                                startPoint: .leading,
+                                endPoint: .trailing
+                            ))
                             .foregroundColor(.white)
                             .cornerRadius(10)
                             .padding(.top, 10)

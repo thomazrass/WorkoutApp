@@ -63,7 +63,11 @@ struct LogWorkoutView: View {
                             .fontWeight(.bold)                  // optional
                             .frame(maxWidth: .infinity)         // 🔸 label stretches horizontally
                             .padding()                          // vertical padding
-                            .background(Color(red: 0.5, green: 0, blue: 0))
+                            .background(LinearGradient(
+                                gradient: Gradient(colors: [Color(red: 0.1, green: 0, blue: 0), Color(red: 0.8, green: 0, blue: 0)]),
+                                startPoint: .leading,
+                                endPoint: .trailing
+                            ))
                             .foregroundColor(.white)
                             .cornerRadius(10)
                     }
@@ -359,7 +363,11 @@ struct LogWorkoutView: View {
                         Text("Previous")
                             .frame(maxWidth: .infinity)          // label stretches
                             .padding()
-                            .background(Color(red: 0.5, green: 0, blue: 0))
+                            .background(LinearGradient(
+                                gradient: Gradient(colors: [Color(red: 0.8, green: 0, blue: 0), Color(red: 0.1, green: 0, blue: 0)]),
+                                startPoint: .leading,
+                                endPoint: .trailing
+                            ))
                             .foregroundColor(.white)
                             .cornerRadius(10)
                     }
@@ -375,7 +383,11 @@ struct LogWorkoutView: View {
                         Text("Next")
                             .frame(maxWidth: .infinity)          // label stretches
                             .padding()
-                            .background(Color.blue)
+                            .background(LinearGradient(
+                                gradient: Gradient(colors: [Color(red: 0, green: 0, blue: 0.1), Color(red: 0, green: 0, blue: 0.8)]),
+                                startPoint: .leading,
+                                endPoint: .trailing
+                            ))
                             .foregroundColor(.white)
                             .cornerRadius(10)
                     }

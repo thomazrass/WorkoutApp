@@ -1,5 +1,7 @@
 import SwiftUI
 import FirebaseFirestore
+import SDWebImageSwiftUI
+
 
 struct OtherUserProfileView: View {
     let user: AppUser
@@ -8,6 +10,8 @@ struct OtherUserProfileView: View {
     @State private var numberOfWorkouts = 0
     @State private var totalWeightLifted = 0.0
     @Binding var path: NavigationPath
+    @State private var photoUrl: String? = nil
+
 
     var body: some View {
         ZStack {
@@ -26,10 +30,19 @@ struct OtherUserProfileView: View {
                     .padding(.top, 20)
 
                 HStack(alignment: .center, spacing: 12) {
-                    Image(systemName: "person.circle.fill")
-                        .resizable()
-                        .frame(width: 60, height: 60)
-                        .foregroundColor(.white.opacity(0.85))
+                    if let urlString = photoUrl, let url = URL(string: urlString) {
+                        WebImage(url: url)
+                            .resizable()
+                            .scaledToFill()
+                            .frame(width: 60, height: 60)
+                            .clipShape(Circle())
+                    } else {
+                        Image(systemName: "person.circle.fill")
+                            .resizable()
+                            .frame(width: 60, height: 60)
+                            .foregroundColor(.white.opacity(0.85))
+                    }
+
 
                     VStack(alignment: .leading) {
                         Text(user.username)
@@ -80,6 +93,7 @@ struct OtherUserProfileView: View {
             followingCount = (data["following"] as? [String])?.count ?? 0
             numberOfWorkouts = data["numberOfWorkouts"] as? Int ?? 0
             totalWeightLifted = data["totalWeightLifted"] as? Double ?? 0.0
+            photoUrl = data["profilePhotoURL"] as? String
 
         } catch {
             print("Failed to fetch follower/following count for \(user.id): \(error)")

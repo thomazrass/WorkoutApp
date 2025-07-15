@@ -92,7 +92,7 @@ struct CustomCalendarView: View {
             dateMarks = UserDefaults.loadDateMarks()
             workoutDates = Set(dateMarks.keys)
         }
-        .background(Color.white)
+        .background(Color.white.opacity(0.7))
         .cornerRadius(10)
         .shadow(color: .black.opacity(0.1), radius: 5, x: 0, y: 3)
         .padding()

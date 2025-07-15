@@ -1,4 +1,6 @@
 import SwiftUI
+import FirebaseAuth
+import Firebase
 
 enum AppScreen {
     case home
@@ -12,6 +14,8 @@ struct MainAppView: View {
     @State private var path = NavigationPath()
     @StateObject private var logManager = WorkoutLogManager()
     @Binding var showSignInView: Bool
+    @State private var hasFollowRequests = false
+
 
     var body: some View {
         NavigationStack(path: $path) {
@@ -78,7 +82,28 @@ struct MainAppView: View {
             }
 
         }
+        .onAppear{
+            Task{
+                await checkForFollowRequests()
+            }
+        }
     }
+    
+    func checkForFollowRequests() async {
+        do {
+            let user = try AuthenticationManager.shared.getAuthenticatedUser()
+            let snapshot = try await Firestore.firestore()
+                .collection("users")
+                .document(user.uid)
+                .getDocument()
+            let data = snapshot.data()
+            let requests = data?["receivedRequests"] as? [String] ?? []
+            hasFollowRequests = !requests.isEmpty
+        } catch {
+            print("Error checking for follow requests: \(error)")
+        }
+    }
+
 
     private var bottomNavBar: some View {
         HStack {
@@ -112,9 +137,19 @@ struct MainAppView: View {
             }
 
             NavigationLink(destination: FriendsView(startingTab: .following, viewingUser: nil, path: $path)) {
-                Label("Friends", systemImage: "person.2")
-                .foregroundColor(.white)
+                ZStack(alignment: .topTrailing) {
+                    Label("Friends", systemImage: "person.2")
+                        .foregroundColor(.white)
+
+                    if hasFollowRequests {
+                        Circle()
+                            .fill(Color.blue)
+                            .frame(width: 10, height: 10)
+                            .offset(x: 6, y: -6)
+                    }
+                }
             }
+
         }
     }
 

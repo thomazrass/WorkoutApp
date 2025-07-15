@@ -23,6 +23,9 @@
 		D86C08862DE81EF2008F99B2 /* FirebaseFirestore in Frameworks */ = {isa = PBXBuildFile; productRef = D86C08852DE81EF2008F99B2 /* FirebaseFirestore */; };
 		D86C08D92DF68C0F008F99B2 /* FriendManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = D86C08D82DF68C02008F99B2 /* FriendManager.swift */; };
 		D8775CFE2E2239BF00F572EE /* FirebaseStorage in Frameworks */ = {isa = PBXBuildFile; productRef = D8775CFD2E2239BF00F572EE /* FirebaseStorage */; };
+		D8775D012E24925900F572EE /* SDWebImageSwiftUI in Frameworks */ = {isa = PBXBuildFile; productRef = D8775D002E24925900F572EE /* SDWebImageSwiftUI */; };
+		D8775D032E24928E00F572EE /* SDWebImageSwiftUI in Frameworks */ = {isa = PBXBuildFile; productRef = D8775D022E24928E00F572EE /* SDWebImageSwiftUI */; };
+		D8775D052E25F3B100F572EE /* SDWebImageSwiftUI in Frameworks */ = {isa = PBXBuildFile; productRef = D8775D042E25F3B100F572EE /* SDWebImageSwiftUI */; };
 		D8786AFE2DE6546E0085002C /* GoogleService-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = D8786AFD2DE6546E0085002C /* GoogleService-Info.plist */; };
 		D8786B012DE655C90085002C /* FirebaseAnalytics in Frameworks */ = {isa = PBXBuildFile; productRef = D8786B002DE655C90085002C /* FirebaseAnalytics */; };
 		D8786B2C2DE799690085002C /* FirebaseAuth in Frameworks */ = {isa = PBXBuildFile; productRef = D8786B2B2DE799690085002C /* FirebaseAuth */; };
@@ -80,6 +83,9 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				D8775D052E25F3B100F572EE /* SDWebImageSwiftUI in Frameworks */,
+				D8775D032E24928E00F572EE /* SDWebImageSwiftUI in Frameworks */,
+				D8775D012E24925900F572EE /* SDWebImageSwiftUI in Frameworks */,
 				D8786B012DE655C90085002C /* FirebaseAnalytics in Frameworks */,
 				D8775CFE2E2239BF00F572EE /* FirebaseStorage in Frameworks */,
 				D8786B2C2DE799690085002C /* FirebaseAuth in Frameworks */,
@@ -294,6 +300,7 @@
 			mainGroup = D81868752C46D6FE007C7A87;
 			packageReferences = (
 				D8786AFF2DE655C90085002C /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */,
+				D8775CFF2E24925900F572EE /* XCRemoteSwiftPackageReference "SDWebImageSwiftUI" */,
 			);
 			productRefGroup = D818687F2C46D6FE007C7A87 /* Products */;
 			projectDirPath = "";
@@ -715,6 +722,14 @@
 /* End XCConfigurationList section */
 
 /* Begin XCRemoteSwiftPackageReference section */
+		D8775CFF2E24925900F572EE /* XCRemoteSwiftPackageReference "SDWebImageSwiftUI" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/SDWebImage/SDWebImageSwiftUI";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 3.1.3;
+			};
+		};
 		D8786AFF2DE655C90085002C /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */ = {
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/firebase/firebase-ios-sdk";
@@ -735,6 +750,21 @@
 			isa = XCSwiftPackageProductDependency;
 			package = D8786AFF2DE655C90085002C /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
 			productName = FirebaseStorage;
+		};
+		D8775D002E24925900F572EE /* SDWebImageSwiftUI */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = D8775CFF2E24925900F572EE /* XCRemoteSwiftPackageReference "SDWebImageSwiftUI" */;
+			productName = SDWebImageSwiftUI;
+		};
+		D8775D022E24928E00F572EE /* SDWebImageSwiftUI */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = D8775CFF2E24925900F572EE /* XCRemoteSwiftPackageReference "SDWebImageSwiftUI" */;
+			productName = SDWebImageSwiftUI;
+		};
+		D8775D042E25F3B100F572EE /* SDWebImageSwiftUI */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = D8775CFF2E24925900F572EE /* XCRemoteSwiftPackageReference "SDWebImageSwiftUI" */;
+			productName = SDWebImageSwiftUI;
 		};
 		D8786B002DE655C90085002C /* FirebaseAnalytics */ = {
 			isa = XCSwiftPackageProductDependency;

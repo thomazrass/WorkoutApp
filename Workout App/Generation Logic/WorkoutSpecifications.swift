@@ -87,7 +87,7 @@ struct WorkoutSpecifications: View {
                                 .padding()
                                 .frame(maxWidth: .infinity)
                                 .background(LinearGradient(
-                                    gradient: Gradient(colors: [Color(red: 0.6, green: 0, blue: 0), Color(red: 0.8, green: 0, blue: 0)]),
+                                    gradient: Gradient(colors: [Color(red: 0.1, green: 0, blue: 0), Color(red: 0.8, green: 0, blue: 0)]),
                                     startPoint: .leading,
                                     endPoint: .trailing
                                 ))
@@ -130,7 +130,7 @@ struct WorkoutSpecifications: View {
                                 .padding()
                                 .frame(maxWidth: .infinity)
                                 .background(LinearGradient(
-                                    gradient: Gradient(colors: [Color(red: 0.6, green: 0, blue: 0), Color(red: 0.8, green: 0, blue: 0)]),
+                                    gradient: Gradient(colors: [Color(red: 0.8, green: 0, blue: 0), Color(red: 0.1, green: 0, blue: 0)]),
                                     startPoint: .leading,
                                     endPoint: .trailing
                                 ))

@@ -32,7 +32,7 @@ struct LogHistoryView: View {
                 } else {
                     ScrollView {
                         VStack(spacing: 20) {
-                            ForEach(logManager.sessions) { session in
+                            ForEach(logManager.sessions.sorted(by: { $0.date > $1.date })) { session in
                                 VStack(alignment: .leading, spacing: 10) {
                                     Text(session.date.formatted(date: .abbreviated, time: .omitted))
                                         .font(.headline)

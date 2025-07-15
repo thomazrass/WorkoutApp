@@ -2,8 +2,7 @@ import SwiftUI
 import FirebaseFirestore
 import PhotosUI
 import FirebaseStorage
-
-// TODO PROGILE PICTURE DOES NOT SAVE IDK WHY
+import SDWebImageSwiftUI
 
 struct ProfileView: View {
     @State private var name = ""
@@ -41,35 +40,57 @@ struct ProfileView: View {
                     .padding(.top, 20)
                 
                 HStack(alignment: .center, spacing: 12) {
-                    // Profile Picture
-                    PhotosPicker(selection: $selectedItem, matching: .images) {
-                        if let profileImage = profileImage {
-                            Image(uiImage: profileImage)
-                                .resizable()
-                                .scaledToFill()
-                                .frame(width: 60, height: 60)
-                                .clipShape(Circle())
-                        } else {
-                            Image(systemName: "person.circle.fill")
-                                .resizable()
-                                .frame(width: 60, height: 60)
-                                .foregroundColor(.white.opacity(0.85))
+                    
+                    VStack {
+                        // Profile Picture
+                        PhotosPicker(selection: $selectedItem, matching: .images) {
+                            if let urlString = photoUrl, let url = URL(string: urlString) {
+                                WebImage(url: url, options: [.refreshCached])
+                                    .resizable()
+                                    .scaledToFill()
+                                    .frame(width: 60, height: 60)
+                                    .clipShape(Circle())
+                            } else if let profileImage = profileImage {
+                                Image(uiImage: profileImage)
+                                    .resizable()
+                                    .scaledToFill()
+                                    .frame(width: 60, height: 60)
+                                    .clipShape(Circle())
+                            } else {
+                                Image(systemName: "person.circle.fill")
+                                    .resizable()
+                                    .frame(width: 60, height: 60)
+                                    .foregroundColor(.white.opacity(0.85))
+                            }
+                        }
+                        .frame(width: 60, height: 60)
+                        .clipShape(Circle())
+                        
+                        Text("Edit")
+                            .foregroundColor(.white.opacity(0.4))
+                    }
+
+                    HStack {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(username)
+                                .font(.title2)
+                                .bold()
+                                .foregroundColor(.white)
+
+                            Text(name)
+                                .font(.subheadline)
+                                .foregroundColor(.white.opacity(0.7))
+                        }
+
+                        Spacer()
+
+                        NavigationLink(destination: SettingsView(showSignInView: $showSignInView, path: $path)) {
+                            Image(systemName: "gearshape.fill")
+                                .foregroundColor(.white.opacity(0.8))
+                                .font(.title2)
                         }
                     }
-                    .frame(width: 60, height: 60)
-                    .clipShape(Circle())
 
-                    VStack{
-                        // Username
-                        Text(username)
-                            .font(.title2)
-                            .bold()
-                            .foregroundColor(.white)
-                        
-                        Text(name)
-                            .font(.subheadline)
-                            .foregroundColor(.white.opacity(0.7))
-                    }
                     
                 }
                 .frame(maxWidth: .infinity, alignment: .leading) // Push HStack to the left
@@ -112,37 +133,6 @@ struct ProfileView: View {
 
                 .padding(.top, 10)
 
-                // Action Buttons
-                VStack(spacing: 15) {
-                    Button(action: {
-                        // Edit profile
-                    }) {
-                        Text("Edit Profile")
-                            .fontWeight(.bold)
-                            .frame(maxWidth: .infinity)
-                            .padding()
-                            .background(Color.white.opacity(0.2))
-                            .foregroundColor(.white)
-                            .cornerRadius(12)
-                    }
-
-                    NavigationLink(destination: SettingsView(showSignInView: $showSignInView, path: $path)) {
-                        Text("Settings")
-                            .fontWeight(.bold)
-                            .frame(maxWidth: .infinity)
-                            .padding()
-                            .background(Color.white.opacity(0.2))
-                            .foregroundColor(.white)
-                            .cornerRadius(12)
-                    }
-
-
-                    Spacer()
-                    
-                }
-                .padding(.top, 30)
-                .padding(.horizontal, 40)
-
                 Spacer()
             }
         }
@@ -168,19 +158,7 @@ struct ProfileView: View {
                         self.numberOfWorkouts = data["numberOfWorkouts"] as? Int ?? 0
                         self.totalWeightLifted = data["totalWeightLifted"] as? Double ?? 0.0
                         
-                        self.photoUrl = data["photoUrl"] as? String
-
-                        if let urlString = self.photoUrl, let url = URL(string: urlString) {
-                            let task = URLSession.shared.dataTask(with: url) { data, _, _ in
-                                if let data = data, let image = UIImage(data: data) {
-                                    DispatchQueue.main.async {
-                                        self.profileImage = image
-                                    }
-                                }
-                            }
-                            task.resume()
-
-                        }
+                        self.photoUrl = data["profilePhotoURL"] as? String
 
 
                     }
@@ -198,8 +176,14 @@ struct ProfileView: View {
                     
                     self.profileImage = uiImage
                     
-                    let storageRef = Storage.storage().reference().child("profilePics/\(user.uid).jpg")
-                    let _ = try await storageRef.putDataAsync(data)
+                    let storageRef = Storage.storage().reference().child("profilePics/\(user.uid)")
+
+                    do {
+                        let _ = try await storageRef.putDataAsync(data)
+                    } catch {
+                        print("🔥 Error uploading to Firebase Storage: \(error.localizedDescription)")
+                    }
+
                     let downloadURL = try await storageRef.downloadURL()
                     
                     try await Firestore.firestore().collection("users").document(user.uid)
