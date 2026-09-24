@@ -22,6 +22,7 @@ struct WorkoutSessionLog: Identifiable, Codable {
     var type: String
     var exercises: [ExerciseLog]
     var total_weight: Double?
+    var intensity: String
 }
 
 // MARK: – Manager
@@ -45,7 +46,7 @@ final class WorkoutLogManager: ObservableObject {
     }
 
     /// Call once when the user taps **FINISH**.
-    func finishSession(notes: String? = nil, type: String? = nil, sessionStart: Date) {
+    func finishSession(notes: String? = nil, type: String? = nil, sessionStart: Date, intensity: String) {
         guard !currentExercises.isEmpty else { return }
 
         let exercises = currentExercises
@@ -60,7 +61,8 @@ final class WorkoutLogManager: ObservableObject {
             notes: notes,
             type: type ?? "Full Body",
             exercises: exercises,
-            total_weight: total
+            total_weight: total,
+            intensity: intensity
         )
 
         sessions.append(session)

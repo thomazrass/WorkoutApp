@@ -13,15 +13,7 @@
 		D81868942C46D6FF007C7A87 /* Workout_AppTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D81868932C46D6FF007C7A87 /* Workout_AppTests.swift */; };
 		D818689E2C46D6FF007C7A87 /* Workout_AppUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D818689D2C46D6FF007C7A87 /* Workout_AppUITests.swift */; };
 		D81868A02C46D6FF007C7A87 /* Workout_AppUITestsLaunchTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D818689F2C46D6FF007C7A87 /* Workout_AppUITestsLaunchTests.swift */; };
-		D866E49F2E111D9F000F288F /* WorkoutLogManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = D866E49C2E111D9F000F288F /* WorkoutLogManager.swift */; };
-		D867EC7C2D444014005927AC /* UserDefaaults.swift in Sources */ = {isa = PBXBuildFile; fileRef = D867EC7B2D44400F005927AC /* UserDefaaults.swift */; };
-		D86C087B2DE79D39008F99B2 /* SignInEmailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D86C087A2DE79D2D008F99B2 /* SignInEmailView.swift */; };
-		D86C087D2DE79D8E008F99B2 /* AuthenticationView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D86C087C2DE79D8E008F99B2 /* AuthenticationView.swift */; };
-		D86C08802DE79F7D008F99B2 /* AuthenticationManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = D86C087F2DE79F73008F99B2 /* AuthenticationManager.swift */; };
-		D86C08822DE7A45A008F99B2 /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D86C08812DE7A455008F99B2 /* RootView.swift */; };
-		D86C08842DE7A6E6008F99B2 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D86C08832DE7A6DE008F99B2 /* SettingsView.swift */; };
 		D86C08862DE81EF2008F99B2 /* FirebaseFirestore in Frameworks */ = {isa = PBXBuildFile; productRef = D86C08852DE81EF2008F99B2 /* FirebaseFirestore */; };
-		D86C08D92DF68C0F008F99B2 /* FriendManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = D86C08D82DF68C02008F99B2 /* FriendManager.swift */; };
 		D8775CFE2E2239BF00F572EE /* FirebaseStorage in Frameworks */ = {isa = PBXBuildFile; productRef = D8775CFD2E2239BF00F572EE /* FirebaseStorage */; };
 		D8775D012E24925900F572EE /* SDWebImageSwiftUI in Frameworks */ = {isa = PBXBuildFile; productRef = D8775D002E24925900F572EE /* SDWebImageSwiftUI */; };
 		D8775D032E24928E00F572EE /* SDWebImageSwiftUI in Frameworks */ = {isa = PBXBuildFile; productRef = D8775D022E24928E00F572EE /* SDWebImageSwiftUI */; };
@@ -59,23 +51,13 @@
 		D81868992C46D6FF007C7A87 /* Workout AppUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = "Workout AppUITests.xctest"; sourceTree = BUILT_PRODUCTS_DIR; };
 		D818689D2C46D6FF007C7A87 /* Workout_AppUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Workout_AppUITests.swift; sourceTree = "<group>"; };
 		D818689F2C46D6FF007C7A87 /* Workout_AppUITestsLaunchTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Workout_AppUITestsLaunchTests.swift; sourceTree = "<group>"; };
-		D866E49C2E111D9F000F288F /* WorkoutLogManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorkoutLogManager.swift; sourceTree = "<group>"; };
-		D867EC7B2D44400F005927AC /* UserDefaaults.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UserDefaaults.swift; sourceTree = "<group>"; };
-		D86C087A2DE79D2D008F99B2 /* SignInEmailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SignInEmailView.swift; sourceTree = "<group>"; };
-		D86C087C2DE79D8E008F99B2 /* AuthenticationView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuthenticationView.swift; sourceTree = "<group>"; };
-		D86C087F2DE79F73008F99B2 /* AuthenticationManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuthenticationManager.swift; sourceTree = "<group>"; };
-		D86C08812DE7A455008F99B2 /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
-		D86C08832DE7A6DE008F99B2 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
-		D86C08D82DF68C02008F99B2 /* FriendManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FriendManager.swift; sourceTree = "<group>"; };
 		D8775CFB2E2235E600F572EE /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		D8786AFD2DE6546E0085002C /* GoogleService-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "GoogleService-Info.plist"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
-		D81CC6592D9CE5200070F94A /* Log */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = Log; sourceTree = "<group>"; };
-		D81CC65B2D9E0B1F0070F94A /* Generation Logic */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = "Generation Logic"; sourceTree = "<group>"; };
-		D88FE90C2DCFDA5F003B59D8 /* Main Views */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = "Main Views"; sourceTree = "<group>"; };
-		D88FE9142DCFDB1D003B59D8 /* Secondary Views */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = "Secondary Views"; sourceTree = "<group>"; };
+		D8775D862E2B4C4300F572EE /* Views */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = Views; sourceTree = "<group>"; };
+		D8775DB92E2B4C8400F572EE /* Logic Files */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = "Logic Files"; sourceTree = "<group>"; };
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -135,14 +117,9 @@
 		D81868802C46D6FE007C7A87 /* Workout App */ = {
 			isa = PBXGroup;
 			children = (
-				D867EC7B2D44400F005927AC /* UserDefaaults.swift */,
 				D81868812C46D6FE007C7A87 /* Workout_AppApp.swift */,
-				D866E4A12E112004000F288F /* Managers */,
-				D8786B2D2DE799E50085002C /* Authentication */,
-				D88FE9142DCFDB1D003B59D8 /* Secondary Views */,
-				D88FE90C2DCFDA5F003B59D8 /* Main Views */,
-				D81CC65B2D9E0B1F0070F94A /* Generation Logic */,
-				D81CC6592D9CE5200070F94A /* Log */,
+				D8775DB92E2B4C8400F572EE /* Logic Files */,
+				D8775D862E2B4C4300F572EE /* Views */,
 				D81868852C46D6FF007C7A87 /* Assets.xcassets */,
 				D8786AFD2DE6546E0085002C /* GoogleService-Info.plist */,
 				D81868872C46D6FF007C7A87 /* Workout_App.entitlements */,
@@ -176,32 +153,11 @@
 			path = "Workout AppUITests";
 			sourceTree = "<group>";
 		};
-		D866E4A12E112004000F288F /* Managers */ = {
-			isa = PBXGroup;
-			children = (
-				D86C08D82DF68C02008F99B2 /* FriendManager.swift */,
-				D86C087F2DE79F73008F99B2 /* AuthenticationManager.swift */,
-				D866E49C2E111D9F000F288F /* WorkoutLogManager.swift */,
-			);
-			path = Managers;
-			sourceTree = "<group>";
-		};
 		D8786B2A2DE799690085002C /* Frameworks */ = {
 			isa = PBXGroup;
 			children = (
 			);
 			name = Frameworks;
-			sourceTree = "<group>";
-		};
-		D8786B2D2DE799E50085002C /* Authentication */ = {
-			isa = PBXGroup;
-			children = (
-				D86C08812DE7A455008F99B2 /* RootView.swift */,
-				D86C08832DE7A6DE008F99B2 /* SettingsView.swift */,
-				D86C087C2DE79D8E008F99B2 /* AuthenticationView.swift */,
-				D86C087A2DE79D2D008F99B2 /* SignInEmailView.swift */,
-			);
-			path = Authentication;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -220,10 +176,8 @@
 			dependencies = (
 			);
 			fileSystemSynchronizedGroups = (
-				D81CC6592D9CE5200070F94A /* Log */,
-				D81CC65B2D9E0B1F0070F94A /* Generation Logic */,
-				D88FE90C2DCFDA5F003B59D8 /* Main Views */,
-				D88FE9142DCFDB1D003B59D8 /* Secondary Views */,
+				D8775D862E2B4C4300F572EE /* Views */,
+				D8775DB92E2B4C8400F572EE /* Logic Files */,
 			);
 			name = "Workout App";
 			productName = "Workout App";
@@ -346,14 +300,6 @@
 			buildActionMask = 2147483647;
 			files = (
 				D81868822C46D6FE007C7A87 /* Workout_AppApp.swift in Sources */,
-				D867EC7C2D444014005927AC /* UserDefaaults.swift in Sources */,
-				D86C08D92DF68C0F008F99B2 /* FriendManager.swift in Sources */,
-				D86C08802DE79F7D008F99B2 /* AuthenticationManager.swift in Sources */,
-				D86C087B2DE79D39008F99B2 /* SignInEmailView.swift in Sources */,
-				D866E49F2E111D9F000F288F /* WorkoutLogManager.swift in Sources */,
-				D86C08822DE7A45A008F99B2 /* RootView.swift in Sources */,
-				D86C08842DE7A6E6008F99B2 /* SettingsView.swift in Sources */,
-				D86C087D2DE79D8E008F99B2 /* AuthenticationView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

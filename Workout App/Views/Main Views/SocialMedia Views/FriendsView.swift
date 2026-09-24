@@ -343,10 +343,12 @@ struct FollowRow: View {
     var onDeny: (() -> Void)?
     @Binding var path: NavigationPath
     var showButtons: Bool = true
+    var isDarkBackground: Bool = true // NEW
 
     var body: some View {
         NavigationLink(destination: OtherUserProfileView(user: user, path: $path)) {
             HStack {
+                // Profile image
                 if let urlString = user.profilePhotoUrl, let url = URL(string: urlString) {
                     WebImage(url: url)
                         .resizable()
@@ -357,53 +359,52 @@ struct FollowRow: View {
                     Image(systemName: "person.crop.circle.fill")
                         .resizable()
                         .frame(width: 40, height: 40)
-                        .foregroundColor(.white.opacity(0.85))
+                        .foregroundColor(isDarkBackground ? .white.opacity(0.85) : .secondary)
                 }
 
-                
+                // Name text
                 Text(user.name)
-                    .foregroundColor(.white)
+                    .foregroundColor(isDarkBackground ? .white : .primary)
                     .font(.headline)
-                
+
                 Spacer()
-                
-                if (showButtons) {
-                    
+
+                // Buttons
+                if showButtons {
                     switch rowType {
                     case .following:
                         Button("Unfollow", action: { onAccept?() })
                             .font(.subheadline)
-                            .foregroundColor(.white.opacity(0.8))
+                            .foregroundColor(isDarkBackground ? .white.opacity(0.8) : .primary)
                             .padding(.horizontal, 10)
                             .padding(.vertical, 6)
                             .overlay(
                                 RoundedRectangle(cornerRadius: 8)
-                                    .stroke(Color.white.opacity(0.3), lineWidth: 1)
+                                    .stroke(isDarkBackground ? Color.white.opacity(0.3) : Color.primary.opacity(0.3), lineWidth: 1)
                             )
-                        
+
                     case .follower:
                         Button("Remove", action: { onDeny?() })
                             .font(.subheadline)
-                            .foregroundColor(.white.opacity(0.8))
+                            .foregroundColor(isDarkBackground ? .white.opacity(0.8) : .primary)
                             .padding(.horizontal, 10)
                             .padding(.vertical, 6)
                             .overlay(
                                 RoundedRectangle(cornerRadius: 8)
-                                    .stroke(Color.white.opacity(0.2), lineWidth: 1)
+                                    .stroke(isDarkBackground ? Color.white.opacity(0.2) : Color.primary.opacity(0.3), lineWidth: 1)
                             )
-                        
+
                     case .searchResult:
                         Button("Add", action: { onAccept?() })
                             .font(.subheadline)
-                            .foregroundColor(.white.opacity(0.9))
+                            .foregroundColor(isDarkBackground ? .white.opacity(0.9) : .blue)
                             .padding(.horizontal, 10)
                             .padding(.vertical, 6)
                             .overlay(
                                 RoundedRectangle(cornerRadius: 8)
-                                    .stroke(Color.white.opacity(0.25), lineWidth: 1)
+                                    .stroke(isDarkBackground ? Color.white.opacity(0.25) : Color.blue.opacity(0.5), lineWidth: 1)
                             )
-                        
-                        
+
                     case .request:
                         HStack {
                             Button("Accept", action: { onAccept?() })
@@ -411,27 +412,26 @@ struct FollowRow: View {
                                 .foregroundColor(.white)
                                 .padding(.horizontal, 10)
                                 .padding(.vertical, 6)
-                                .background(Color.green.opacity(0.25)) // softer green
+                                .background(Color.green.opacity(0.25))
                                 .cornerRadius(8)
-                            
+
                             Button("Deny", action: { onDeny?() })
                                 .font(.subheadline)
                                 .foregroundColor(.white)
                                 .padding(.horizontal, 10)
                                 .padding(.vertical, 6)
-                                .background(Color.red.opacity(0.25)) // softer red
+                                .background(Color.red.opacity(0.25))
                                 .cornerRadius(8)
                         }
-                        
+
                     case .pending:
                         Button("Cancel", action: { onDeny?() })
                             .font(.subheadline)
-                            .foregroundColor(.white)
+                            .foregroundColor(isDarkBackground ? .white : .primary)
                             .padding(.horizontal, 10)
                             .padding(.vertical, 6)
-                            .background(Color.white.opacity(0.15))
+                            .background(isDarkBackground ? Color.white.opacity(0.15) : Color.primary.opacity(0.1))
                             .cornerRadius(8)
-                        
                     }
                 }
             }
@@ -439,6 +439,7 @@ struct FollowRow: View {
         }
     }
 }
+
 
 
 enum FollowRowType {

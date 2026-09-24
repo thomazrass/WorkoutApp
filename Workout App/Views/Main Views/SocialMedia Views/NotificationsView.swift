@@ -11,7 +11,7 @@ struct NotificationView: View {
     var body: some View {
         ZStack {
             LinearGradient(
-                gradient: Gradient(colors: [Color(red: 0.3, green: 0, blue: 0), .black]),
+                gradient: Gradient(colors: [Color(red: 0.3, green: 0.0, blue: 0.05), Color.black]),
                 startPoint: .top,
                 endPoint: .bottom
             )

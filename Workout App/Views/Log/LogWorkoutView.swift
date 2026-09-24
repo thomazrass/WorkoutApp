@@ -57,7 +57,7 @@ struct LogWorkoutView: View {
                         
                         saveCurrentLog()
                         logManager.finishSession(type: workout.type,
-                                                 sessionStart: sessionStart)
+                                                 sessionStart: sessionStart, intensity: workout.intensity)
                         showHistory = true
                     }) {
                         Text("FINISH")

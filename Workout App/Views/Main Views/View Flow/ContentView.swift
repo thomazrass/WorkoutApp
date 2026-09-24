@@ -102,6 +102,24 @@ struct ContentView: View {
                         
                         Spacer()
                         
+                        NavigationLink(destination: CreateWorkout(path: $path)) {
+                            Text("Create Custom Workout")
+                                .font(.headline)
+                                .frame(maxWidth: .infinity, minHeight: 44)
+                                .background(
+                                    LinearGradient(
+                                        gradient: Gradient(colors: [Color(red: 0.05, green: 0, blue: 0.05), Color(red: 0.8, green: 0.05, blue: 0)]),
+                                        startPoint: .topLeading,
+                                        endPoint: .bottomTrailing
+                                    )
+                                )
+                                .foregroundColor(.white)
+                                .cornerRadius(10)
+                                .padding(.horizontal, 20)
+                        }
+                        
+                        Spacer()
+                        
                         HStack {
                             Text("Workout Calendar")
                                 .font(.headline)

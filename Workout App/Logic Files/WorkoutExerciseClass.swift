@@ -1,6 +1,7 @@
 import Foundation
 import SwiftUI
 import FirebaseFirestore
+import FirebaseAuth
 
 struct RepRange: Codable {
     var min: Int
@@ -341,6 +342,67 @@ class Workout: ObservableObject, Codable {
         return sortedProportions
     }
 
+}
+
+extension Workout {
+    private func exerciseToDict(_ ex: Exercise) -> [String: Any] {
+        var dict: [String: Any] = [
+            "id": ex.id.uuidString,
+            "type": ex.type,
+            "name": ex.name,
+            "compound": ex.compound,
+            "muscles": ex.muscles,
+            "joints": ex.joints,
+            "freeweight": ex.freeweight,
+            "imageName": ex.imageName,
+            "intensity": ex.intensity,
+            "bodyweight": ex.bodyweight
+        ]
+        if let sets = ex.sets { dict["sets"] = sets }
+        if let rest = ex.rest { dict["rest"] = rest }
+        if let rep = ex.repRange { dict["repRange"] = ["min": rep.min, "max": rep.max] }
+        return dict
+    }
+
+    private func toFirestoreDict(docId: String) -> [String: Any] {
+        let exArray = exercises.map { exerciseToDict($0) }
+        return [
+            "id": docId,
+            "name": name,
+            "type": type,
+            "intensity": intensity,
+            "duration": duration,
+            "total_sets": total_sets,
+            "exercises": exArray,
+            "createdAt": FieldValue.serverTimestamp(),
+            "date": Timestamp(date: Date())
+        ]
+    }
+
+    func saveToFirestore() async {
+        guard let uid = Auth.auth().currentUser?.uid else {
+            print("No logged in user.")
+            return
+        }
+        let db = Firestore.firestore()
+        let coll = db.collection("users").document(uid).collection("workouts")
+
+        let docRef: DocumentReference
+        if let wid = self.id, !wid.isEmpty {
+            docRef = coll.document(wid)
+        } else {
+            docRef = coll.document()
+            self.id = docRef.documentID
+        }
+
+        let data = toFirestoreDict(docId: docRef.documentID)
+        do {
+            try await docRef.setData(data)
+            print("✅ Workout saved with id: \(docRef.documentID)")
+        } catch {
+            print("🔥 Failed to save workout: \(error.localizedDescription)")
+        }
+    }
 }
 
 

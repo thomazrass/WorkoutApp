@@ -178,7 +178,19 @@ struct WorkoutSpecifications: View {
                         }
                     }
                     .padding(.bottom, 30)
+                    .padding(.top, 1)
+                    .background(Color.clear)
                 }
+                .background( // Important: make ScrollView background match your theme
+                        LinearGradient(
+                            gradient: Gradient(colors: [Color(red: 0.3, green: 0.0, blue: 0.05), Color.black]),
+                            startPoint: .top,
+                            endPoint: .bottom
+                        )
+                        .ignoresSafeArea()
+                    )
+                    .toolbarBackground(.hidden, for: .navigationBar) // Hide default nav bar blur/white
+                    .navigationBarTitleDisplayMode(.inline)
             }
         
     }

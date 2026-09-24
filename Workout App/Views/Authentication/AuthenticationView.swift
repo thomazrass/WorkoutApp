@@ -23,6 +23,14 @@ struct AuthenticationView: View {
             VStack(spacing: 30) {
                 Spacer()
                 
+                Image("VivoLogo")
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: 130, height: 130)
+                    .shadow(color: Color.black.opacity(0.8), radius: 10, x: 0, y: 5)
+                    .padding(.top, -40)
+                    .padding(.bottom, -20)
+                
                 Text("Welcome")
                     .font(.largeTitle.bold())
                     .foregroundColor(.white)

@@ -260,7 +260,14 @@ struct CreateWorkout: View {
         )
 
         workout.exercises = exercises
-        workout.saveToUserDefaults()
+        Task {
+            await workout.saveToFirestore()
+            // Optional: only show success after the write completes
+            await MainActor.run {
+                errorMessage = "Workout “\(workout.name)” saved!"
+                showError = true
+            }
+        }
         // give feedback
         errorMessage = "Workout “\(workout.name)” saved!"
         showError = true

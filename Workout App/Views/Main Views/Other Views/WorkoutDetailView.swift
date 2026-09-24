@@ -8,7 +8,7 @@
 import SwiftUI
 
 struct WorkoutDetailView: View {
-    @ObservedObject var workout: Workout // The selected workout
+    var workout: Workout // The selected workout
     @Binding var path: NavigationPath
 
     var body: some View {

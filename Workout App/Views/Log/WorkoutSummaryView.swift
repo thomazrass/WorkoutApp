@@ -8,7 +8,9 @@ struct WorkoutSummaryView: View {
     @Binding var path: NavigationPath
     @State private var numberOfWorkouts = 0
     @State private var totalWeightLifted = 0.0
-
+    @State private var showingPostSheet = false
+    @State private var postTitle = ""
+    @State private var postDescription = ""
 
     private var lastWorkout: WorkoutSessionLog? { logManager.sessions.last }
 
@@ -111,6 +113,26 @@ struct WorkoutSummaryView: View {
                     }
 
                     Spacer()
+                    if let workout = lastWorkout {
+                        Button {
+                            postTitle = "\(workout.type) Workout"
+                            postDescription = ""
+                            showingPostSheet = true
+                        } label: {
+                            Text("Post Workout to Feed")
+                                .font(.headline)
+                                .frame(maxWidth: .infinity, minHeight: 44)
+                                .background(LinearGradient(
+                                  gradient: Gradient(colors: [Color(red: 0, green: 0.1, blue: 0), Color(red: 0, green: 0.7, blue: 0)]),
+                                    startPoint: .leading,
+                                    endPoint: .trailing
+                                ))
+                                .foregroundColor(.white)
+                                .cornerRadius(10)
+                        }
+                    }
+
+                    
                     Button {
                         dismiss()
                     } label: {
@@ -136,7 +158,114 @@ struct WorkoutSummaryView: View {
         .onDisappear {
             path = NavigationPath()
         }
+        .sheet(isPresented: $showingPostSheet) {
+            if let workout = lastWorkout {
+                postWorkoutSheet(for: workout)
+            }
+        }
+
+
     }
+    
+    @ViewBuilder
+    private func postWorkoutSheet(for workout: WorkoutSessionLog) -> some View {
+        NavigationView {
+            Form {
+                Section(header: Text("Title")) {
+                    TextField("Enter workout title", text: $postTitle)
+                }
+                
+                Section(header: Text("Description")) {
+                    TextField("Enter description", text: $postDescription, axis: .vertical)
+                        .lineLimit(3...6)
+                }
+                
+                Section(header: Text("Details")) {
+                    HStack {
+                        Text("Intensity")
+                        Spacer()
+                        Text(workout.intensity)
+                            .foregroundColor(.secondary)
+                    }
+                    
+                    let duration = workout.end.timeIntervalSince(workout.start)
+                    let minutes = Int(duration / 60)
+                    let seconds = Int(duration.truncatingRemainder(dividingBy: 60))
+                    HStack {
+                        Text("Duration")
+                        Spacer()
+                        Text("\(minutes)m \(seconds)s")
+                            .foregroundColor(.secondary)
+                    }
+                }
+            }
+            .navigationTitle("Post to Feed")
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Post") {
+                        handlePost(workout: workout)
+                    }
+                }
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Cancel") {
+                        showingPostSheet = false
+                    }
+                }
+            }
+        }
+    }
+
+
+    private func handlePost(workout: WorkoutSessionLog) {
+        Task {
+            do {
+                let duration = workout.end.timeIntervalSince(workout.start)
+                let minutes = Int(duration / 60)
+                let seconds = Int(duration.truncatingRemainder(dividingBy: 60))
+                
+                let workoutModel = Workout(
+                    type: workout.type,
+                    duration: "\(minutes)m \(seconds)s",
+                    intensity: workout.intensity,
+                    res_duration: 0
+                )
+                workoutModel.exercises = workout.exercises.map { ex in
+                    var newEx = Exercise(
+                        type: "",
+                        name: ex.name,
+                        compound: false,
+                        muscles: [],
+                        joints: [],
+                        freeweight: false,
+                        image: "",
+                        intensity: 0,
+                        bodyweight: false
+                    )
+                    newEx.sets = ex.sets
+                    newEx.repRange = RepRange(min: ex.reps, max: ex.reps)
+                    newEx.rest = 0
+                    return newEx
+                }
+                
+                try await postWorkoutToFeed(
+                    workout: workoutModel,
+                    title: postTitle,
+                    description: postDescription.isEmpty ? "No description" : postDescription
+                )
+                
+                print("✅ Workout posted to feed!")
+                showingPostSheet = false
+                
+                // Wait until the sheet is fully closed before navigating
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
+                    path = NavigationPath() // Go back to Home
+                }
+            } catch {
+                print("🔥 Error posting workout: \(error.localizedDescription)")
+            }
+        }
+    }
+
     
     func formatWeight(_ value: Double) -> String {
         let absValue = abs(value)

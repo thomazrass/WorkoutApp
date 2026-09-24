@@ -34,7 +34,7 @@ struct SavedWorkoutsView: View {
                                 VStack(alignment: .leading) {
                                     Text(workout.name)
                                         .font(.headline)
-                                        .foregroundColor(.white)
+                                        .foregroundColor(.white.opacity(0.7))
                                     Text(workout.type)
                                         .font(.subheadline)
                                         .foregroundColor(.white.opacity(0.7))

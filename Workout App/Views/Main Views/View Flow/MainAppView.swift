@@ -5,8 +5,9 @@ import Firebase
 enum AppScreen {
     case home
     case saved
-    case create
     case history
+    case recordworkout
+    case profile
 }
 
 struct MainAppView: View {
@@ -15,7 +16,7 @@ struct MainAppView: View {
     @StateObject private var logManager = WorkoutLogManager()
     @Binding var showSignInView: Bool
     @State private var hasFollowRequests = false
-
+    @State private var profilePhotoURL: String? = nil
 
     var body: some View {
         NavigationStack(path: $path) {
@@ -31,15 +32,17 @@ struct MainAppView: View {
                     // MAIN BODY
                     Group {
                         switch currentScreen {
-                        case .home:
-                            ContentView(path: $path, logManager: logManager)
-                        case .saved:
-                            SavedWorkoutsView(path: $path)
-                        case .create:
-                            CreateWorkout(path: $path)
-                        case .history:
-                            LogHistoryView(logManager: logManager)
-                        }
+                            case .home:
+                                FeedView(path: $path)
+                            case .recordworkout:
+                                ContentView(path: $path, logManager: logManager)
+                            case .saved:
+                                SavedWorkoutsView(path: $path)
+                            case .history:
+                                LogHistoryView(logManager: logManager)
+                            case .profile:
+                                ProfileView(showSignInView: $showSignInView, path: $path)
+                            }
                     }
 
                     // BOTTOM NAV BAR
@@ -48,7 +51,7 @@ struct MainAppView: View {
             }
             .toolbar {
                 ToolbarItemGroup(placement: .navigationBarLeading) {
-                    profileAndFriendsLinks
+                    friendsLink
                 }
 
                 ToolbarItem(placement: .principal) {
@@ -107,10 +110,11 @@ struct MainAppView: View {
 
     private var bottomNavBar: some View {
         HStack {
-            navButton(for: .saved, icon: "folder", label: "Saved")
-            navButton(for: .create, icon: "plus.circle", label: "Create")
-            navButton(for: .home, icon: "house", label: "Home")
             navButton(for: .history, icon: "clock.arrow.circlepath", label: "History")
+            navButton(for: .saved, icon: "folder", label: "Saved")
+            navButton(for: .home, icon: "house", label: "Home")
+            navButton(for: .recordworkout, icon: "dumbbell", label: "Workout")
+            navButton(for: .profile, icon: "person.circle", label: "Profile") // NEW
         }
         .padding(.vertical, 10)
         .background(Color.black.opacity(0.95))
@@ -120,45 +124,44 @@ struct MainAppView: View {
         Button {
             currentScreen = screen
         } label: {
-            VStack {
+            VStack(spacing: 4) {
                 Image(systemName: icon)
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: 20, height: 20) // Uniform icon size
+                    .padding(.top, 2) // Optional: balance vertical offset
+
                 Text(label)
+                    .font(.caption)
             }
             .foregroundColor(currentScreen == screen ? Color.red : Color.white)
         }
         .frame(maxWidth: .infinity)
     }
-
-    private var profileAndFriendsLinks: some View {
-        HStack {
-            NavigationLink(destination: ProfileView(showSignInView: $showSignInView, path: $path)) {
-                Label("Profile", systemImage: "person.circle")
+    
+    private var friendsLink: some View {
+        NavigationLink(destination: FriendsView(startingTab: .following, viewingUser: nil, path: $path)) {
+            ZStack(alignment: .topTrailing) {
+                Label("Friends", systemImage: "person.2")
                     .foregroundColor(.white)
-            }
-
-            NavigationLink(destination: FriendsView(startingTab: .following, viewingUser: nil, path: $path)) {
-                ZStack(alignment: .topTrailing) {
-                    Label("Friends", systemImage: "person.2")
-                        .foregroundColor(.white)
-
-                    if hasFollowRequests {
-                        Circle()
-                            .fill(Color.blue)
-                            .frame(width: 10, height: 10)
-                            .offset(x: 6, y: -6)
-                    }
+                
+                if hasFollowRequests {
+                    Circle()
+                        .fill(Color.blue)
+                        .frame(width: 10, height: 10)
+                        .offset(x: 6, y: -6)
                 }
             }
-
         }
     }
 
     func titleForScreen(_ screen: AppScreen) -> String {
         switch screen {
-        case .home: return "HOME"
-        case .saved: return "SAVED WORKOUTS"
-        case .create: return "CREATE"
-        case .history: return "HISTORY"
+            case .home: return "HOME"
+            case .saved: return "SAVED WORKOUTS"
+            case .history: return "HISTORY"
+            case .recordworkout: return "RECORD"
+            case .profile: return "PROFILE"
         }
     }
 }
