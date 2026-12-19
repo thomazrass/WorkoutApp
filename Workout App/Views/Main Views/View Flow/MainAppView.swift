@@ -61,9 +61,15 @@ struct MainAppView: View {
                 }
 
                 ToolbarItem(placement: .navigationBarTrailing) {
-                    NavigationLink(destination: NotificationView()) {
+                    if let uid = Auth.auth().currentUser?.uid {
+                        NavigationLink(destination: NotificationView(userId: uid)) {
+                            Label("Notifications", systemImage: "bell")
+                                .foregroundColor(.white)
+                        }
+                    } else {
                         Label("Notifications", systemImage: "bell")
-                            .foregroundColor(.white)
+                            .foregroundColor(.white.opacity(0.5))
+                            .accessibilityHidden(true)
                     }
                 }
             }

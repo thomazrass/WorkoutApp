@@ -398,9 +398,9 @@ extension Workout {
         let data = toFirestoreDict(docId: docRef.documentID)
         do {
             try await docRef.setData(data)
-            print("✅ Workout saved with id: \(docRef.documentID)")
+            print("Workout saved with id: \(docRef.documentID)")
         } catch {
-            print("🔥 Failed to save workout: \(error.localizedDescription)")
+            print("Failed to save workout: \(error.localizedDescription)")
         }
     }
 }

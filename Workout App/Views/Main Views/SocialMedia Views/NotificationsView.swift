@@ -1,12 +1,82 @@
 import SwiftUI
+import FirebaseFirestore
+import FirebaseAuth
+
+protocol NotificationsRepository {
+    func fetchNotifications(for userId: String) async throws -> [NotificationItem]
+}
+
+struct DefaultNotificationsRepository: NotificationsRepository {
+    func fetchNotifications(for userId: String) async throws -> [NotificationItem] {
+        // Mirror the saved workouts fetch: users/{uid}/notifications ordered by date desc
+        let uid = userId
+        let snapshot = try await Firestore.firestore()
+            .collection("users")
+            .document(uid)
+            .collection("notifications")
+            .order(by: "date", descending: true)
+            .getDocuments()
+
+        // Map Firestore documents to NotificationItem. Adjust keys to your schema.
+        let items: [NotificationItem] = snapshot.documents.compactMap { doc in
+            // If you have a factory like Workout.fromFirestore, consider adding NotificationItem.fromFirestore
+            let data = doc.data()
+            let msg = data["msg"] as? String ?? data["message"] as? String ?? ""
+            let isRead = data["isRead"] as? Bool ?? false
+            let fromUserId = data["fromUserId"] as? String ?? ""
+
+            // Derive a display time string; if you store a Timestamp, convert it.
+            var timeString = ""
+            if let ts = data["date"] as? Timestamp {
+                let date = ts.dateValue()
+                timeString = Self.relativeTimeString(since: date)
+            } else if let createdAt = data["createdAt"] as? Timestamp {
+                let date = createdAt.dateValue()
+                timeString = Self.relativeTimeString(since: date)
+            }
+
+            return NotificationItem(msg: msg, isRead: isRead, fromUserId: fromUserId, time: timeString)
+        }
+
+        return items
+    }
+
+    private static func relativeTimeString(since date: Date) -> String {
+        let formatter = RelativeDateTimeFormatter()
+        formatter.unitsStyle = .abbreviated
+        return formatter.localizedString(for: date, relativeTo: Date())
+    }
+}
+
+@MainActor
+final class NotificationsViewModel: ObservableObject {
+    private let repository: NotificationsRepository
+
+    init(repository: NotificationsRepository = DefaultNotificationsRepository()) {
+        self.repository = repository
+    }
+
+    @Published var notifications: [NotificationItem] = []
+    @Published var isLoading = false
+    @Published var errorMessage: String?
+
+    func load(for userId: String) async {
+        guard !isLoading else { return }
+        isLoading = true
+        errorMessage = nil
+        do {
+            let fetched = try await repository.fetchNotifications(for: userId)
+            self.notifications = fetched
+        } catch {
+            self.errorMessage = error.localizedDescription
+        }
+        isLoading = false
+    }
+}
 
 struct NotificationView: View {
-    @State private var notifications: [NotificationItem] = [
-        NotificationItem(message: "John followed you", isRead: false, time: "2h ago"),
-        NotificationItem(message: "You hit a new PR!", isRead: false, time: "4h ago"),
-        NotificationItem(message: "Alex liked your workout", isRead: true, time: "Yesterday"),
-        NotificationItem(message: "Coach commented on your log", isRead: true, time: "2d ago")
-    ]
+    @StateObject private var viewModel = NotificationsViewModel()
+    let userId: String
 
     var body: some View {
         ZStack {
@@ -37,7 +107,7 @@ struct NotificationView: View {
 
                 ScrollView {
                     VStack(spacing: 15) {
-                        ForEach($notifications) { $notification in
+                        ForEach($viewModel.notifications) { $notification in
                             NotificationCard(notification: $notification)
                         }
                     }
@@ -46,21 +116,16 @@ struct NotificationView: View {
                 }
             }
         }
+        .task {
+            await viewModel.load(for: userId)
+        }
     }
 
     private func markAllAsRead() {
-        for index in notifications.indices {
-            notifications[index].isRead = true
+        for index in viewModel.notifications.indices {
+            viewModel.notifications[index].isRead = true
         }
     }
-}
-
-// MARK: - Notification Model
-struct NotificationItem: Identifiable {
-    let id = UUID()
-    var message: String
-    var isRead: Bool
-    var time: String
 }
 
 // MARK: - Notification Card
@@ -74,7 +139,7 @@ struct NotificationCard: View {
                 .frame(width: 10, height: 10)
 
             VStack(alignment: .leading, spacing: 4) {
-                Text(notification.message)
+                Text(notification.msg)
                     .foregroundColor(.white)
                     .font(.body.weight(notification.isRead ? .regular : .bold))
 
@@ -101,7 +166,6 @@ struct NotificationCard: View {
     }
 }
 
-
 #Preview {
-    NotificationView()
+    NotificationView(userId: "preview_user")
 }
